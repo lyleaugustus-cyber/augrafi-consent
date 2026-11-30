@@ -270,4 +270,62 @@ describe('guard', () => {
 		expect(f.classList.contains('agc-blocked')).toBe(true);
 		expect(f.classList.contains('a')).toBe(true);
 	});
+
+	it('does not pause a live script used as insertBefore/replaceChild reference', () => {
+		const live = document.createElement('script');
+		live.src = 'https://static.hotjar.com/live.js';
+		document.body.appendChild(live);
+		guard = startGuard(cfg, only());
+		const ga = document.createElement('div');
+		document.body.insertBefore(ga, live);
+		expect(live.getAttribute('src')).toBe('https://static.hotjar.com/live.js');
+		const other = document.createElement('div');
+		document.body.replaceChild(other, live);
+		expect(live.getAttribute('src')).toBe('https://static.hotjar.com/live.js');
+	});
+
+	it('covers insertAdjacentElement, replaceChildren and CharacterData.after', () => {
+		guard = startGuard(cfg, only());
+		const mk = () => {
+			const s = document.createElement('script');
+			s.src = 'https://static.hotjar.com/x.js';
+			return s;
+		};
+		const div = document.createElement('div');
+		document.body.appendChild(div);
+		const a = mk(), b = mk(), c = mk();
+		div.insertAdjacentElement('beforeend', a);
+		div.replaceChildren(b);
+		const text = document.createTextNode('t');
+		div.appendChild(text);
+		text.after(c);
+		[a, b, c].forEach((s) => expect(s.hasAttribute('src')).toBe(false));
+	});
+
+	it('a second startGuard stops the previous one', () => {
+		const first = startGuard(cfg, only());
+		const wrapped = Node.prototype.appendChild;
+		guard = startGuard(cfg, only());
+		expect(Node.prototype.appendChild).not.toBe(wrapped);
+		first.stop(); // stale stop must not break the active guard
+		const s = document.createElement('script');
+		s.src = 'https://static.hotjar.com/x.js';
+		guard.stop();
+		const orig = Node.prototype.appendChild;
+		guard = startGuard(cfg, only());
+		guard.stop();
+		expect(Node.prototype.appendChild).toBe(orig);
+		document.body.appendChild(s);
+		expect(s.hasAttribute('src')).toBe(true);
+	});
+
+	it('activate() is not re-paused by a running guard', () => {
+		document.body.innerHTML =
+			'<script type="text/plain" data-agc-service="hotjar" data-agc-src="https://static.hotjar.com/x.js"></script>';
+		guard = startGuard(cfg, only()); // allowed() still false for hotjar
+		expect(activate(only('hotjar'))).toBe(1);
+		const live = scripts()[0];
+		expect(live.getAttribute('src')).toBe('https://static.hotjar.com/x.js');
+		expect(live.hasAttribute('type')).toBe(false);
+	});
 });

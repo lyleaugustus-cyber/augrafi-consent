@@ -42,8 +42,16 @@ function liveScript(old: HTMLScriptElement): HTMLScriptElement {
 	return fresh;
 }
 
+// Non-zero while activate() inserts its own elements, so the guard never re-pauses them.
+let bypass = 0;
+
 function swap(old: HTMLScriptElement, fresh: HTMLScriptElement): void {
-	old.parentNode?.replaceChild(fresh, old);
+	bypass++;
+	try {
+		old.parentNode?.replaceChild(fresh, old);
+	} finally {
+		bypass--;
+	}
 }
 
 function activateScript(old: HTMLScriptElement, allowed: Allowed): void {
@@ -202,31 +210,47 @@ export interface Guard {
 	stop(): void;
 }
 
-const WRAPPED: Array<[string, string[]]> = [
-	['Node', ['appendChild', 'insertBefore', 'replaceChild']],
-	['Element', ['append', 'prepend', 'before', 'after', 'replaceWith']],
-	['Document', ['append', 'prepend']],
-	['DocumentFragment', ['append', 'prepend']],
+type Pick = 'first' | 'second' | 'all';
+
+// Which arguments are nodes being inserted. For insertBefore/replaceChild the
+// second argument is an existing live node and must not be touched.
+const WRAPPED: Array<[string, Array<[string, Pick]>]> = [
+	['Node', [['appendChild', 'first'], ['insertBefore', 'first'], ['replaceChild', 'first']]],
+	[
+		'Element',
+		[
+			['append', 'all'], ['prepend', 'all'], ['before', 'all'], ['after', 'all'],
+			['replaceWith', 'all'], ['replaceChildren', 'all'], ['insertAdjacentElement', 'second'],
+		],
+	],
+	['CharacterData', [['before', 'all'], ['after', 'all'], ['replaceWith', 'all']]],
+	['Document', [['append', 'all'], ['prepend', 'all'], ['replaceChildren', 'all']]],
+	['DocumentFragment', [['append', 'all'], ['prepend', 'all'], ['replaceChildren', 'all']]],
 ];
+
+let current: Guard | null = null;
 
 /**
  * Pause scripts and iframes of not-allowed services that other JavaScript
  * inserts after load. Insertion APIs are wrapped so the node is paused BEFORE
  * the browser sees it (a script's fetch starts on insertion, too early for a
  * MutationObserver); the observer remains as a fallback for HTML-string
- * insertion. This is best-effort: code that bypasses these DOM APIs (for
- * example document.write) is not caught. Server-side rewriting is the primary
- * defence. Call stop() to restore the prototypes and disconnect.
+ * insertion. Best-effort only: not covered are document.write, setting src on
+ * an already-inserted script or iframe, and insertion into shadow roots via
+ * paths not listed above. Server-side rewriting is the primary defence.
+ * Only one guard runs at a time: starting a new one stops the previous.
+ * Call stop() to restore the prototypes and disconnect.
  */
 export function startGuard(cfg: AgcConfig, allowed: Allowed): Guard {
+	current?.stop();
 	const restore: Array<() => void> = [];
 	const w = window as unknown as Record<string, { prototype: Record<string, unknown> } | undefined>;
-	for (const [ctor, names] of WRAPPED) {
+	for (const [ctor, methods] of WRAPPED) {
 		const proto = w[ctor]?.prototype;
 		if (!proto) {
 			continue;
 		}
-		for (const name of names) {
+		for (const [name, pick] of methods) {
 			const original = Object.getOwnPropertyDescriptor(proto, name);
 			if (!original || typeof original.value !== 'function') {
 				continue;
@@ -236,7 +260,10 @@ export function startGuard(cfg: AgcConfig, allowed: Allowed): Guard {
 				...original,
 				value: function (this: unknown, ...args: unknown[]): unknown {
 					try {
-						args.forEach((a) => pauseTree(a, cfg, allowed));
+						if (!bypass) {
+							const nodes = pick === 'all' ? args : pick === 'first' ? args.slice(0, 1) : args.slice(1, 2);
+							nodes.forEach((a) => pauseTree(a, cfg, allowed));
+						}
 					} catch (e) {
 						// never break the page because of the guard
 					}
@@ -261,11 +288,16 @@ export function startGuard(cfg: AgcConfig, allowed: Allowed): Guard {
 	});
 	observer.observe(document.documentElement, { childList: true, subtree: true });
 
-	return {
+	const guard: Guard = {
 		stop(): void {
 			observer.disconnect();
 			restore.forEach((r) => r());
 			restore.length = 0;
+			if (current === guard) {
+				current = null;
+			}
 		},
 	};
+	current = guard;
+	return guard;
 }
