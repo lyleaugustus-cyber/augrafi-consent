@@ -16,6 +16,19 @@ class ServiceLibraryTest extends TestCase {
 		$this->assertSame( 'ga4', $s->id );
 	}
 
+	public function test_google_ads_gtag_is_not_ga4() {
+		$lib = $this->library();
+		$this->assertSame( 'google-ads', $lib->match_url( 'https://www.googletagmanager.com/gtag/js?id=AW-1' )->id );
+		$this->assertSame( 'ga4', $lib->match_url( 'https://www.googletagmanager.com/gtag/js?id=G-1' )->id );
+	}
+
+	public function test_hubspot_regional_hosts_match() {
+		$lib = $this->library();
+		foreach ( [ 'https://js-eu1.hs-scripts.com/123.js', 'https://js-na1.hs-scripts.com/1.js', 'https://js.hs-scripts.com/1.js', 'https://js-eu1.hsforms.net/forms/embed/v2.js', 'https://js-eu1.hs-analytics.net/analytics/1/1.js', 'https://js-na1.hs-banner.com/1.js' ] as $url ) {
+			$this->assertSame( 'hubspot', $lib->match_url( $url )->id, $url );
+		}
+	}
+
 	public function test_matches_gtm_container_not_ga4() {
 		$s = $this->library()->match_url( 'https://www.googletagmanager.com/gtm.js?id=GTM-XYZ' );
 		$this->assertSame( 'gtm', $s->id );

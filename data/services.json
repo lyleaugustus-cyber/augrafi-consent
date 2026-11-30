@@ -19,6 +19,33 @@
     "description": "Loads other tracking tools that the site owner has set up."
   },
   {
+    "id": "google-ads",
+    "name": "Google Ads",
+    "category": "marketing",
+    "src": [
+      "googletagmanager.com/gtag/js?id=AW-",
+      "googleadservices.com",
+      "googleads.g.doubleclick.net",
+      "googlesyndication.com"
+    ],
+    "inline": [
+      "gtag(\"config\", \"AW-",
+      "gtag('config', 'AW-",
+      "gtag(\"config\",\"AW-",
+      "gtag('config','AW-",
+      "google_conversion_id",
+      "googleadservices.com"
+    ],
+    "cookies": [
+      "_gcl_aw",
+      "_gcl_dc",
+      "IDE"
+    ],
+    "policy_url": "https://policies.google.com/technologies/ads",
+    "embed": false,
+    "description": "Measures how well our Google adverts work and shows relevant ads."
+  },
+  {
     "id": "ga4",
     "name": "Google Analytics",
     "category": "analytics",
@@ -47,32 +74,6 @@
     "policy_url": "https://policies.google.com/privacy",
     "embed": false,
     "description": "Counts visits and shows us how people use the site."
-  },
-  {
-    "id": "google-ads",
-    "name": "Google Ads",
-    "category": "marketing",
-    "src": [
-      "googleadservices.com",
-      "googleads.g.doubleclick.net",
-      "googlesyndication.com"
-    ],
-    "inline": [
-      "gtag(\"config\", \"AW-",
-      "gtag('config', 'AW-",
-      "gtag(\"config\",\"AW-",
-      "gtag('config','AW-",
-      "google_conversion_id",
-      "googleadservices.com"
-    ],
-    "cookies": [
-      "_gcl_aw",
-      "_gcl_dc",
-      "IDE"
-    ],
-    "policy_url": "https://policies.google.com/technologies/ads",
-    "embed": false,
-    "description": "Measures how well our Google adverts work and shows relevant ads."
   },
   {
     "id": "meta-pixel",
@@ -214,16 +215,16 @@
     "name": "HubSpot",
     "category": "marketing",
     "src": [
-      "js.hs-scripts.com",
-      "js.hs-analytics.net",
-      "js.hsforms.net",
-      "js.hs-banner.com",
-      "js.hscollectedforms.net",
-      "js.usemessages.com"
+      ".hs-scripts.com",
+      ".hs-analytics.net",
+      ".hsforms.net",
+      ".hs-banner.com",
+      ".hscollectedforms.net",
+      ".usemessages.com"
     ],
     "inline": [
       "hbspt.forms.create(",
-      "js.hs-scripts.com"
+      ".hs-scripts.com"
     ],
     "cookies": [
       "hubspotutk",
