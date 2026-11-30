@@ -1,0 +1,16 @@
+{
+  "name": "augrafi-consent",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test:js": "vitest run",
+    "build": "node scripts/build.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
