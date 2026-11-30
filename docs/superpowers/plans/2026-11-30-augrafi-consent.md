@@ -149,7 +149,7 @@ augrafi-consent/                      (repo root = plugin root)
 
 **Interfaces:**
 - Consumes: `ServiceLibrary` (`match_url`, `match_inline`, `effective_category`).
-- Produces: `Rewriter::__construct(ServiceLibrary $lib)`; `Rewriter::rewrite(string $html): string`.
+- Produces: `Rewriter::__construct(ServiceLibrary $lib, string $consent_mode = 'basic')` (the `advanced` behaviour is added in Task 8); `Rewriter::rewrite(string $html): string`.
 - Output contract (used by the front-end activator, Task 7):
   - Blocked `<script>`: `type="text/plain"`, `data-agc-service="<id>"`, `data-agc-category="<cat>"`, original `type` (if any) kept in `data-agc-type`; external `src` moved to `data-agc-src`. `async`/`defer` kept as-is.
   - Blocked `<iframe>`: `src` ⇒ `data-agc-src`, add `data-agc-service`, `data-agc-category`, class `agc-blocked`, keep width/height.
@@ -215,7 +215,7 @@ augrafi-consent/                      (repo root = plugin root)
 - Test: `tests/js/store.test.ts`
 
 **Interfaces:**
-- `config.ts`: `export interface AgcService { id: string; name: string; category: Category; description: string; policyUrl: string; embed: boolean }`; `export type Category = 'necessary'|'preferences'|'analytics'|'marketing'`; `export interface AgcConfig { version: number; months: number; services: AgcService[]; consentMode: 'basic'|'advanced'; restUrl: string; texts: Record<string,string>; regions: string[]; floatingButton: boolean; doNotSell: boolean }`; `getConfig(): AgcConfig` reads `window.agcConfig`.
+- `config.ts`: `export interface AgcService { id: string; name: string; category: Category; description: string; policyUrl: string; embed: boolean }`; `export type Category = 'necessary'|'preferences'|'analytics'|'marketing'`; `export interface AgcConfig { version: number; months: number; services: AgcService[]; consentMode: 'basic'|'advanced'; restUrl: string; texts: Record<string,string>; regions: string[]; floatingButton: boolean; doNotSell: boolean; buttonOrder: 'reject-accept'|'accept-reject'; layout: string; creditLink: boolean; patterns: Record<string, string[]> }`; `getConfig(): AgcConfig` reads `window.agcConfig`.
 - `store.ts`: `export interface ConsentState { id: string; v: number; t: number; s: Record<string, boolean>; m: Method; gpc: boolean; am: string[] }`; `readConsent(cfg): ConsentState | null`; `writeConsent(state, cfg): void` (cookie `agc_consent`, path `/`, `SameSite=Lax`, `Secure` on https, max-age `months*30*86400`); `applyChoice(method: Method, cfg, prev: ConsentState|null, gpc: boolean, choices?: Record<string,boolean>): ConsentState`; `hasConsent(state|null, key, cfg): boolean`; `gpcActive(): boolean`.
 - GPC rules (spec 7.1): with `gpc` true, `accept_all` leaves every `marketing` service off; `custom` honours explicit choices and records ids switched on by hand in `am`; a stored state whose marketing services were set by `accept_all` (not in `am`) is downgraded to marketing-off on read when GPC is active.
 
@@ -241,7 +241,7 @@ augrafi-consent/                      (repo root = plugin root)
 
 **Interfaces:**
 - Consumes: Task 3 output contract; `ConsentState`, `hasConsent`.
-- Produces: `activate(allowed: (serviceId: string) => boolean, root?: Document): number` (returns count activated; skips iframes with class `agc-blocked` that have a placeholder — Task 10 owns those); `startGuard(cfg: AgcConfig, allowed: (id: string) => boolean): MutationObserver` (pauses `<script>`/`<iframe>` added after load whose `src` matches a service URL pattern; patterns are sent in `agcConfig.patterns: Record<id, string[]>`, add this field to `AgcConfig`).
+- Produces: `activate(allowed: (serviceId: string) => boolean, root?: Document): number` (returns count activated; skips iframes with class `agc-blocked` that have a placeholder — Task 10 owns those); `startGuard(cfg: AgcConfig, allowed: (id: string) => boolean): MutationObserver` (pauses `<script>`/`<iframe>` added after load whose `src` matches a service URL pattern; patterns come from `agcConfig.patterns`).
 - Activation order: process paused scripts in document order; for each, create a fresh `<script>` copying attributes (restoring `type` from `data-agc-type` or removing it, `src` from `data-agc-src`), replace the old node; if an external script is followed (next element sibling) by a paused inline script of the same service, insert the inline one only after the external one's `load` (or `error`) event.
 
 - [ ] **Step 1: Write failing tests:** `activates only allowed services`, `restores module type`, `inline waits for preceding external load`, `activating twice is a no-op`, `guard pauses a late-injected hotjar script when not allowed`, `guard leaves late script alone when allowed`.
@@ -259,7 +259,6 @@ augrafi-consent/                      (repo root = plugin root)
 
 **Interfaces:**
 - `ConsentMode::head_script(): string` — returns the inline script: define `dataLayer`/`gtag`, then `gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted',wait_for_update:500})`. Printed only when `Exclusions::should_rewrite()`.
-- `Rewriter::__construct(ServiceLibrary $lib, string $consent_mode = 'basic')` (update Task 3 call sites).
 - `consent-mode.ts`: `toGcm(state, cfg): Record<string,'granted'|'denied'>` mapping per spec 7.3 (category granted only if whole category granted); `pushConsentUpdate(state, cfg): void` calls `gtag('consent','update', …)` and `dataLayer.push({event:'agc_consent_update', agc_categories:{…}})`.
 
 - [ ] **Step 1: Write failing tests:** PHP `test_head_script_denies_all_but_security`, `test_wait_for_update_500`; Rewriter `test_advanced_mode_leaves_google_tags`; JS `analytics granted maps analytics_storage`, `marketing maps three ad signals`, `partial marketing is denied`, `update pushes dataLayer event`.
@@ -297,7 +296,7 @@ augrafi-consent/                      (repo root = plugin root)
 - `Assets::enqueue(): void` — when `should_rewrite()`: prints `<style id="agc-vars">` from `to_css`, enqueues `assets/build/frontend.js` (defer, in head, before other scripts via priority) and `frontend.css`, prints `window.agcConfig` JSON (`AgcConfig` from Task 6/7; excludes services in `services_hidden` from the UI list but keeps their patterns).
 - `index.ts` flow: read state ⇒ if valid: activate + pushConsentUpdate + mount floating button; else mount banner. Every choice: `applyChoice` ⇒ `writeConsent` ⇒ `activate` ⇒ `pushConsentUpdate` ⇒ `logConsent` (Task 12) ⇒ dispatch `agc:consent` on `document` with `detail: state`.
 - `banner.ts`: `mountBanner(cfg, onChoice: (m: Method) => void, onPrefs: () => void): HTMLElement`. Root `.agc-root` with `role="region"` `aria-label`; buttons Accept/Reject share class `agc-btn agc-btn--choice`; Preferences `agc-btn agc-btn--secondary`; order from style `button_order` (`cfg.buttonOrder`). Layout `popup` uses `role="dialog"` `aria-modal="true"` and focus trap.
-- `modal.ts`: `openModal(cfg, state, onSave: (choices: Record<string,boolean>) => void): void` — `role="dialog"`, `aria-modal`, labelled by title, focus trapped, Esc closes (no choice recorded), returns focus to opener; category switches (`role="switch"`, `aria-checked`) with expandable per-service switches; shows the consent ID and, when GPC is active, the line "Your browser's Global Privacy Control signal is on, so marketing is off unless you turn it on here."; Necessary shown on and disabled.
+- `modal.ts`: `openModal(cfg, state, onSave: (choices: Record<string,boolean>) => void): void` — `role="dialog"`, `aria-modal`, labelled by title, focus trapped, Esc closes (no choice recorded), returns focus to opener; category switches (`role="switch"`, `aria-checked`) with expandable per-service switches; shows the consent ID and, when GPC is active, the line "Your browser's Global Privacy Control signal is on, so marketing is off unless you turn it on here."; Necessary shown on and disabled; when `creditLink` is true, a small "Consent by Augrafi" link in the modal footer.
 - `placeholder.ts`: `mountPlaceholders(cfg, isAllowed, onAllowService: (id: string, remember: boolean) => void): void` — replaces each `iframe.agc-blocked` (not allowed) with `.agc-placeholder` keeping aspect ratio, service name, text, "Load content" button and "Always allow {name}" checkbox. Not remembered ⇒ load that iframe only, no cookie write, no log. Remembered ⇒ `applyChoice('embed_placeholder', …, {[id]: true})` path.
 - `floating.ts`: `mountFloating(cfg, onOpen): void` (hidden when `floatingButton` false); `aria-label` "Cookie settings".
 - `api.ts`: `window.agcConsent = { get(): ConsentState|null, has(key): boolean, open(): void }`.
@@ -378,7 +377,7 @@ augrafi-consent/                      (repo root = plugin root)
 
 **Files:**
 - Create: `src/Scan/Scanner.php`, `src/Conflicts/ConflictDetector.php`
-- Modify: `src/Rest/AdminController.php` (`POST agc/v1/scan`), `src/Admin/Menu.php` notice hook (create `Menu.php` minimal here if Task 15 not done)
+- Modify: `src/Rest/AdminController.php` (`POST agc/v1/scan`, and `conflicts` array added to `GET agc/v1/me`); warnings are displayed by the Dashboard in Task 17
 - Test: `tests/php/Scan/ScannerTest.php`, `tests/php/Conflicts/ConflictDetectorTest.php`
 
 **Interfaces:**
