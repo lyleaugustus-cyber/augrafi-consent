@@ -22,6 +22,9 @@ function liveScript(old: HTMLScriptElement): HTMLScriptElement {
 		}
 		fresh.setAttribute(attr.name, attr.value);
 	}
+	if (old.nonce) {
+		fresh.nonce = old.nonce; // browsers hide the nonce attribute; copy the property
+	}
 	const type = old.getAttribute('data-agc-type');
 	if (type) {
 		fresh.setAttribute('type', type);
@@ -82,7 +85,7 @@ export function activate(allowed: Allowed, root: Document = document): number {
 		if (!allowed(service) || waiting.has(el) || !el.isConnected) {
 			continue;
 		}
-		if (el instanceof HTMLScriptElement) {
+		if (el.tagName === 'SCRIPT') {
 			if (!isPausedScript(el)) {
 				continue;
 			}
@@ -93,7 +96,7 @@ export function activate(allowed: Allowed, root: Document = document): number {
 				count++; // the inline script is committed; it runs after the external one settles
 			}
 		} else if (
-			(el instanceof HTMLImageElement || (el instanceof HTMLIFrameElement && el.classList.contains('agc-blocked'))) &&
+			(el.tagName === 'IMG' || (el.tagName === 'IFRAME' && el.classList.contains('agc-blocked'))) &&
 			el.hasAttribute('data-agc-src')
 		) {
 			el.setAttribute('src', el.getAttribute('data-agc-src') as string);
@@ -107,11 +110,6 @@ export function activate(allowed: Allowed, root: Document = document): number {
 	return count;
 }
 
-/** Release elements that the guard paused; they share the server-side contract. */
-export function releaseGuarded(allowed: Allowed, root: Document = document): number {
-	return activate(allowed, root);
-}
-
 function serviceFor(cfg: AgcConfig, url: string): string | null {
 	const haystack = url.toLowerCase();
 	for (const [id, patterns] of Object.entries(cfg.patterns)) {
@@ -122,24 +120,26 @@ function serviceFor(cfg: AgcConfig, url: string): string | null {
 	return null;
 }
 
-function pauseLate(el: Element, cfg: AgcConfig, allowed: Allowed): void {
-	const isScript = el instanceof HTMLScriptElement;
-	if (!isScript && !(el instanceof HTMLIFrameElement)) {
-		return;
+/** The service id when this element is a script/iframe with a src of a not-allowed service. */
+function blockedService(el: Element, cfg: AgcConfig, allowed: Allowed): string | null {
+	if ((el.tagName !== 'SCRIPT' && el.tagName !== 'IFRAME') || el.hasAttribute('data-agc-service')) {
+		return null;
 	}
 	const src = el.getAttribute('src');
-	if (!src || el.hasAttribute('data-agc-service')) {
-		return;
+	if (!src) {
+		return null;
 	}
 	const service = serviceFor(cfg, src);
-	if (service === null || allowed(service)) {
-		return;
-	}
+	return service === null || allowed(service) ? null : service;
+}
+
+/** Apply the paused-tag contract to `el` (src moves to data-agc-src, service attrs added). */
+function pause(el: Element, service: string, cfg: AgcConfig): void {
+	const src = el.getAttribute('src') as string;
 	const category = cfg.services.find((s) => s.id === service)?.category ?? '';
-	if (isScript) {
-		const type = el.getAttribute('type');
-		if (type === 'module') {
-			el.setAttribute('data-agc-type', type);
+	if (el.tagName === 'SCRIPT') {
+		if ((el.getAttribute('type') ?? '').trim().toLowerCase() === 'module') {
+			el.setAttribute('data-agc-type', 'module');
 		}
 		el.setAttribute('type', 'text/plain');
 	} else {
@@ -151,23 +151,121 @@ function pauseLate(el: Element, cfg: AgcConfig, allowed: Allowed): void {
 	el.setAttribute('data-agc-category', category);
 }
 
+/** Pause an element and its script/iframe descendants in place (used before insertion). */
+function pauseTree(node: unknown, cfg: AgcConfig, allowed: Allowed): void {
+	if (!node || typeof node !== 'object') {
+		return;
+	}
+	const n = node as Node;
+	if (n.nodeType === 1) {
+		const service = blockedService(n as Element, cfg, allowed);
+		if (service !== null) {
+			pause(n as Element, service, cfg);
+		}
+	}
+	if (n.nodeType === 1 || n.nodeType === 11) {
+		(n as Element | DocumentFragment).querySelectorAll('script[src], iframe[src]').forEach((child) => {
+			const service = blockedService(child, cfg, allowed);
+			if (service !== null) {
+				pause(child, service, cfg);
+			}
+		});
+	}
+}
+
 /**
- * Watch for scripts and iframes added after page load and pause those that
- * belong to a not-yet-allowed service. Mutation observers run as a microtask,
- * so this narrows rather than provably closes the window before a fetch starts.
+ * Fallback for nodes already in the DOM (innerHTML / insertAdjacentHTML). Such
+ * scripts never execute, so they are paused in place; an iframe has already
+ * started navigating, so it is replaced by a fresh src-less one.
  */
-export function startGuard(cfg: AgcConfig, allowed: Allowed): MutationObserver {
+function pauseInserted(el: Element, cfg: AgcConfig, allowed: Allowed): void {
+	const service = blockedService(el, cfg, allowed);
+	if (service === null) {
+		return;
+	}
+	if (el.tagName === 'SCRIPT') {
+		pause(el, service, cfg);
+		return;
+	}
+	const fresh = el.ownerDocument.createElement('iframe');
+	for (const attr of Array.from(el.attributes)) {
+		if (attr.name !== 'src') {
+			fresh.setAttribute(attr.name, attr.value);
+		}
+	}
+	fresh.setAttribute('src', el.getAttribute('src') as string);
+	pause(fresh, service, cfg);
+	el.parentNode?.replaceChild(fresh, el);
+}
+
+export interface Guard {
+	stop(): void;
+}
+
+const WRAPPED: Array<[string, string[]]> = [
+	['Node', ['appendChild', 'insertBefore', 'replaceChild']],
+	['Element', ['append', 'prepend', 'before', 'after', 'replaceWith']],
+	['Document', ['append', 'prepend']],
+	['DocumentFragment', ['append', 'prepend']],
+];
+
+/**
+ * Pause scripts and iframes of not-allowed services that other JavaScript
+ * inserts after load. Insertion APIs are wrapped so the node is paused BEFORE
+ * the browser sees it (a script's fetch starts on insertion, too early for a
+ * MutationObserver); the observer remains as a fallback for HTML-string
+ * insertion. This is best-effort: code that bypasses these DOM APIs (for
+ * example document.write) is not caught. Server-side rewriting is the primary
+ * defence. Call stop() to restore the prototypes and disconnect.
+ */
+export function startGuard(cfg: AgcConfig, allowed: Allowed): Guard {
+	const restore: Array<() => void> = [];
+	const w = window as unknown as Record<string, { prototype: Record<string, unknown> } | undefined>;
+	for (const [ctor, names] of WRAPPED) {
+		const proto = w[ctor]?.prototype;
+		if (!proto) {
+			continue;
+		}
+		for (const name of names) {
+			const original = Object.getOwnPropertyDescriptor(proto, name);
+			if (!original || typeof original.value !== 'function') {
+				continue;
+			}
+			const fn = original.value as (...a: unknown[]) => unknown;
+			Object.defineProperty(proto, name, {
+				...original,
+				value: function (this: unknown, ...args: unknown[]): unknown {
+					try {
+						args.forEach((a) => pauseTree(a, cfg, allowed));
+					} catch (e) {
+						// never break the page because of the guard
+					}
+					return fn.apply(this, args);
+				},
+			});
+			restore.push(() => Object.defineProperty(proto, name, original));
+		}
+	}
+
 	const observer = new MutationObserver((records) => {
 		for (const record of records) {
 			record.addedNodes.forEach((node) => {
-				if (!(node instanceof Element)) {
+				if (node.nodeType !== 1) {
 					return;
 				}
-				pauseLate(node, cfg, allowed);
-				node.querySelectorAll('script[src], iframe[src]').forEach((child) => pauseLate(child, cfg, allowed));
+				const el = node as Element;
+				pauseInserted(el, cfg, allowed);
+				el.querySelectorAll('script[src], iframe[src]').forEach((child) => pauseInserted(child, cfg, allowed));
 			});
 		}
 	});
 	observer.observe(document.documentElement, { childList: true, subtree: true });
-	return observer;
+
+	return {
+		stop(): void {
+			observer.disconnect();
+			restore.forEach((r) => r());
+			restore.length = 0;
+		},
+	};
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AgcConfig } from '../../assets/src/frontend/config';
-import { activate, releaseGuarded, startGuard } from '../../assets/src/frontend/activator';
+import { activate, startGuard, type Guard } from '../../assets/src/frontend/activator';
 
 const cfg = {
 	services: [
@@ -104,32 +104,37 @@ describe('activate', () => {
 	});
 });
 
+describe('activated scripts execute', () => {
+	it('runs an activated inline script', () => {
+		document.body.innerHTML =
+			'<script type="text/plain" data-agc-service="ga4">document.body.setAttribute("data-ran", "1");</script>';
+		expect(document.body.hasAttribute('data-ran')).toBe(false); // paused: not run
+		activate(only('ga4'));
+		expect(document.body.getAttribute('data-ran')).toBe('1');
+		document.body.removeAttribute('data-ran');
+	});
+});
+
 describe('guard', () => {
-	let observer: MutationObserver;
-	afterEach(() => observer?.disconnect());
+	let guard: Guard | undefined;
+	afterEach(() => guard?.stop());
 	const flush = () => new Promise((r) => setTimeout(r, 0));
 
 	it('guard pauses a late-injected hotjar script when not allowed', async () => {
-		observer = startGuard(cfg, only('ga4'));
+		guard = startGuard(cfg, only('ga4'));
 		const s = document.createElement('script');
 		s.src = 'https://static.hotjar.com/c/hotjar-1.js?sv=6';
 		document.body.appendChild(s);
-		const f = document.createElement('iframe');
-		f.src = 'https://static.hotjar.com/frame';
-		document.body.appendChild(f);
 		await flush();
 		expect(s.getAttribute('type')).toBe('text/plain');
 		expect(s.hasAttribute('src')).toBe(false);
 		expect(s.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/c/hotjar-1.js?sv=6');
 		expect(s.getAttribute('data-agc-service')).toBe('hotjar');
 		expect(s.getAttribute('data-agc-category')).toBe('analytics');
-		expect(f.hasAttribute('src')).toBe(false);
-		expect(f.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/frame');
-		expect(f.classList.contains('agc-blocked')).toBe(true);
 	});
 
 	it('guard leaves late script alone when allowed', async () => {
-		observer = startGuard(cfg, only('hotjar'));
+		guard = startGuard(cfg, only('hotjar'));
 		const s = document.createElement('script');
 		s.src = 'https://static.hotjar.com/c/hotjar-1.js';
 		document.body.appendChild(s);
@@ -139,7 +144,7 @@ describe('guard', () => {
 	});
 
 	it('guard ignores unrelated scripts and scripts nested in added nodes are checked', async () => {
-		observer = startGuard(cfg, only());
+		guard = startGuard(cfg, only());
 		const wrap = document.createElement('div');
 		wrap.innerHTML = '<script src="https://other.test/a.js"></script><script src="https://static.hotjar.com/x.js"></script>';
 		document.body.appendChild(wrap);
@@ -149,15 +154,120 @@ describe('guard', () => {
 		expect(b.hasAttribute('src')).toBe(false);
 	});
 
-	it('guard-paused scripts are released by releaseGuarded', async () => {
-		observer = startGuard(cfg, only());
+	it('guard-paused scripts are released by activate', async () => {
+		const granted: string[] = [];
+		guard = startGuard(cfg, (id) => granted.includes(id));
 		const s = document.createElement('script');
 		s.src = 'https://static.hotjar.com/c/hotjar-1.js';
 		document.body.appendChild(s);
 		await flush();
-		expect(releaseGuarded(only('hotjar'))).toBe(1);
+		granted.push('hotjar');
+		expect(activate((id) => granted.includes(id))).toBe(1);
 		const live = scripts()[0];
 		expect(live.getAttribute('src')).toBe('https://static.hotjar.com/c/hotjar-1.js');
 		expect(live.hasAttribute('type')).toBe(false);
+	});
+
+	it('pauses synchronously before insertion via appendChild and returns the original value', () => {
+		guard = startGuard(cfg, only());
+		const s = document.createElement('script');
+		s.src = 'https://static.hotjar.com/c/hotjar-1.js';
+		const ret = document.body.appendChild(s);
+		expect(ret).toBe(s);
+		expect(s.getAttribute('type')).toBe('text/plain');
+		expect(s.hasAttribute('src')).toBe(false);
+		expect(s.getAttribute('data-agc-service')).toBe('hotjar');
+	});
+
+	it('pauses via insertBefore, append, prepend, before, after and replaceWith', () => {
+		guard = startGuard(cfg, only());
+		const mk = () => {
+			const s = document.createElement('script');
+			s.src = 'https://static.hotjar.com/x.js';
+			return s;
+		};
+		const anchor = document.createElement('div');
+		document.body.appendChild(anchor);
+		const made = [mk(), mk(), mk(), mk(), mk()];
+		document.body.insertBefore(made[0], anchor);
+		document.body.append(made[1]);
+		document.body.prepend(made[2]);
+		anchor.before(made[3]);
+		anchor.after(made[4]);
+		const r = mk();
+		anchor.replaceWith(r);
+		[...made, r].forEach((s) => {
+			expect(s.hasAttribute('src')).toBe(false);
+			expect(s.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/x.js');
+		});
+	});
+
+	it('pauses iframes before insertion', () => {
+		guard = startGuard(cfg, only());
+		const f = document.createElement('iframe');
+		f.src = 'https://static.hotjar.com/frame';
+		document.body.appendChild(f);
+		expect(f.hasAttribute('src')).toBe(false);
+		expect(f.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/frame');
+		expect(f.classList.contains('agc-blocked')).toBe(true);
+	});
+
+	it('pauses scripts inside a DocumentFragment', () => {
+		guard = startGuard(cfg, only());
+		const frag = document.createDocumentFragment();
+		const s = document.createElement('script');
+		s.src = 'https://static.hotjar.com/x.js';
+		frag.appendChild(s);
+		const ok = document.createElement('script');
+		ok.src = 'https://other.test/a.js';
+		frag.appendChild(ok);
+		document.body.appendChild(frag);
+		expect(s.hasAttribute('src')).toBe(false);
+		expect(ok.getAttribute('src')).toBe('https://other.test/a.js');
+	});
+
+	it('leaves allowed services untouched at insertion', () => {
+		guard = startGuard(cfg, only('hotjar'));
+		const s = document.createElement('script');
+		s.src = 'https://static.hotjar.com/x.js';
+		document.body.appendChild(s);
+		expect(s.getAttribute('src')).toBe('https://static.hotjar.com/x.js');
+	});
+
+	it('keeps module type on a paused script', () => {
+		guard = startGuard(cfg, only());
+		const s = document.createElement('script');
+		s.type = ' Module ';
+		s.src = 'https://static.hotjar.com/x.js';
+		document.body.appendChild(s);
+		expect(s.getAttribute('data-agc-type')).toBe('module');
+	});
+
+	it('stop() restores the prototypes', () => {
+		const before = [Node.prototype.appendChild, Element.prototype.append, Element.prototype.replaceWith];
+		guard = startGuard(cfg, only());
+		expect(Node.prototype.appendChild).not.toBe(before[0]);
+		guard.stop();
+		expect([Node.prototype.appendChild, Element.prototype.append, Element.prototype.replaceWith]).toEqual(before);
+		const s = document.createElement('script');
+		s.src = 'https://static.hotjar.com/x.js';
+		document.body.appendChild(s);
+		expect(s.getAttribute('src')).toBe('https://static.hotjar.com/x.js');
+	});
+
+	it('replaces an iframe inserted via innerHTML with a paused src-less one', async () => {
+		guard = startGuard(cfg, only());
+		const wrap = document.createElement('div');
+		document.body.appendChild(wrap);
+		wrap.innerHTML = '<iframe class="a" title="t" src="https://static.hotjar.com/frame"></iframe>';
+		const original = wrap.firstElementChild;
+		await flush();
+		const f = wrap.querySelector('iframe')!;
+		expect(f).not.toBe(original);
+		expect(f.hasAttribute('src')).toBe(false);
+		expect(f.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/frame');
+		expect(f.getAttribute('title')).toBe('t');
+		expect(f.classList.contains('agc-blocked')).toBe(true);
+		expect(f.classList.contains('a')).toBe(true);
 	});
 });
