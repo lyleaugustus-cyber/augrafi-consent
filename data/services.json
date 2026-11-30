@@ -1,0 +1,464 @@
+[
+  {
+    "id": "gtm",
+    "name": "Google Tag Manager",
+    "category": "analytics",
+    "src": [
+      "googletagmanager.com/gtm.js",
+      "googletagmanager.com/ns.html"
+    ],
+    "inline": [
+      "googletagmanager.com/gtm.js",
+      "gtm.start"
+    ],
+    "cookies": [
+      "_gcl_au"
+    ],
+    "policy_url": "https://policies.google.com/privacy",
+    "embed": false,
+    "description": "Loads other tracking tools that the site owner has set up."
+  },
+  {
+    "id": "ga4",
+    "name": "Google Analytics",
+    "category": "analytics",
+    "src": [
+      "googletagmanager.com/gtag/js",
+      "google-analytics.com/analytics.js",
+      "google-analytics.com/ga.js",
+      "google-analytics.com/g/collect",
+      "analytics.google.com"
+    ],
+    "inline": [
+      "gtag(\"config\", \"G-",
+      "gtag('config', 'G-",
+      "gtag(\"config\",\"G-",
+      "gtag('config','G-",
+      "gtag('config', \"G-",
+      "google-analytics.com/analytics.js",
+      "ga('create'"
+    ],
+    "cookies": [
+      "_ga",
+      "_ga_*",
+      "_gid",
+      "_gat"
+    ],
+    "policy_url": "https://policies.google.com/privacy",
+    "embed": false,
+    "description": "Counts visits and shows us how people use the site."
+  },
+  {
+    "id": "google-ads",
+    "name": "Google Ads",
+    "category": "marketing",
+    "src": [
+      "googleadservices.com",
+      "googleads.g.doubleclick.net",
+      "googlesyndication.com"
+    ],
+    "inline": [
+      "gtag(\"config\", \"AW-",
+      "gtag('config', 'AW-",
+      "gtag(\"config\",\"AW-",
+      "gtag('config','AW-",
+      "google_conversion_id",
+      "googleadservices.com"
+    ],
+    "cookies": [
+      "_gcl_aw",
+      "_gcl_dc",
+      "IDE"
+    ],
+    "policy_url": "https://policies.google.com/technologies/ads",
+    "embed": false,
+    "description": "Measures how well our Google adverts work and shows relevant ads."
+  },
+  {
+    "id": "meta-pixel",
+    "name": "Meta Pixel",
+    "category": "marketing",
+    "src": [
+      "connect.facebook.net/en_US/fbevents.js",
+      "fbevents.js",
+      "facebook.com/tr?",
+      "facebook.com/tr/"
+    ],
+    "inline": [
+      "fbq(\"init\"",
+      "fbq('init'",
+      "fbq(\"track\"",
+      "fbq('track'",
+      "connect.facebook.net/en_US/fbevents.js"
+    ],
+    "cookies": [
+      "_fbp",
+      "_fbc"
+    ],
+    "policy_url": "https://www.facebook.com/privacy/policy/",
+    "embed": false,
+    "description": "Tells Facebook and Instagram which pages you visit so ads can be measured and targeted."
+  },
+  {
+    "id": "linkedin-insight",
+    "name": "LinkedIn Insight Tag",
+    "category": "marketing",
+    "src": [
+      "snap.licdn.com/li.lms-analytics",
+      "px.ads.linkedin.com"
+    ],
+    "inline": [
+      "_linkedin_partner_id",
+      "_linkedin_data_partner_ids"
+    ],
+    "cookies": [
+      "bcookie",
+      "li_sugr",
+      "lidc",
+      "UserMatchHistory"
+    ],
+    "policy_url": "https://www.linkedin.com/legal/privacy-policy",
+    "embed": false,
+    "description": "Measures our LinkedIn adverts and builds audiences for them."
+  },
+  {
+    "id": "tiktok-pixel",
+    "name": "TikTok Pixel",
+    "category": "marketing",
+    "src": [
+      "analytics.tiktok.com"
+    ],
+    "inline": [
+      "ttq.load(",
+      "ttq.track(",
+      "ttq.page("
+    ],
+    "cookies": [
+      "_ttp",
+      "tt_chain_token"
+    ],
+    "policy_url": "https://www.tiktok.com/legal/page/global/privacy-policy/en",
+    "embed": false,
+    "description": "Measures our TikTok adverts and shows relevant ads on TikTok."
+  },
+  {
+    "id": "pinterest-tag",
+    "name": "Pinterest Tag",
+    "category": "marketing",
+    "src": [
+      "s.pinimg.com/ct/",
+      "ct.pinterest.com"
+    ],
+    "inline": [
+      "pintrk(\"load\"",
+      "pintrk('load'",
+      "pintrk(\"track\"",
+      "pintrk('track'"
+    ],
+    "cookies": [
+      "_pinterest_ct_ua",
+      "_pin_unauth",
+      "_routing_id"
+    ],
+    "policy_url": "https://policy.pinterest.com/en/privacy-policy",
+    "embed": false,
+    "description": "Measures our Pinterest adverts and shows relevant pins."
+  },
+  {
+    "id": "clarity",
+    "name": "Microsoft Clarity",
+    "category": "analytics",
+    "src": [
+      "clarity.ms/tag/",
+      "clarity.ms/s/"
+    ],
+    "inline": [
+      "clarity.ms/tag/"
+    ],
+    "cookies": [
+      "_clck",
+      "_clsk",
+      "CLID",
+      "MUID"
+    ],
+    "policy_url": "https://privacy.microsoft.com/privacystatement",
+    "embed": false,
+    "description": "Records how visitors click and scroll so we can improve pages."
+  },
+  {
+    "id": "hotjar",
+    "name": "Hotjar",
+    "category": "analytics",
+    "src": [
+      "static.hotjar.com",
+      "script.hotjar.com",
+      "vars.hotjar.com"
+    ],
+    "inline": [
+      "static.hotjar.com",
+      "hotjar.com/c/hotjar-",
+      "_hjSettings"
+    ],
+    "cookies": [
+      "_hjSessionUser_*",
+      "_hjSession_*",
+      "_hjid",
+      "_hjFirstSeen"
+    ],
+    "policy_url": "https://www.hotjar.com/legal/policies/privacy/",
+    "embed": false,
+    "description": "Shows us heatmaps and recordings of how visitors use pages."
+  },
+  {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "category": "marketing",
+    "src": [
+      "js.hs-scripts.com",
+      "js.hs-analytics.net",
+      "js.hsforms.net",
+      "js.hs-banner.com",
+      "js.hscollectedforms.net",
+      "js.usemessages.com"
+    ],
+    "inline": [
+      "hbspt.forms.create(",
+      "js.hs-scripts.com"
+    ],
+    "cookies": [
+      "hubspotutk",
+      "__hstc",
+      "__hssc",
+      "__hssrc"
+    ],
+    "policy_url": "https://legal.hubspot.com/privacy-policy",
+    "embed": false,
+    "description": "Tracks visits and connects form submissions to our contact records."
+  },
+  {
+    "id": "mailchimp",
+    "name": "Mailchimp",
+    "category": "marketing",
+    "src": [
+      "chimpstatic.com",
+      "list-manage.com"
+    ],
+    "inline": [
+      "chimpstatic.com/mcjs-connected",
+      "list-manage.com"
+    ],
+    "cookies": [
+      "mailchimp_landing_site",
+      "_mcid"
+    ],
+    "policy_url": "https://mailchimp.com/legal/privacy/",
+    "embed": false,
+    "description": "Powers our newsletter sign-up forms and tracks how they perform."
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "category": "marketing",
+    "src": [
+      "youtube.com/embed",
+      "youtube-nocookie.com/embed",
+      "youtube.com/iframe_api",
+      "youtube.com/player_api",
+      "youtube.com/s/player/"
+    ],
+    "inline": [
+      "onYouTubeIframeAPIReady",
+      "youtube.com/iframe_api"
+    ],
+    "cookies": [
+      "VISITOR_INFO1_LIVE",
+      "YSC",
+      "VISITOR_PRIVACY_METADATA"
+    ],
+    "policy_url": "https://policies.google.com/privacy",
+    "embed": true,
+    "description": "Plays YouTube videos, which lets YouTube set cookies."
+  },
+  {
+    "id": "vimeo",
+    "name": "Vimeo",
+    "category": "marketing",
+    "src": [
+      "player.vimeo.com"
+    ],
+    "inline": [
+      "player.vimeo.com"
+    ],
+    "cookies": [
+      "vuid",
+      "__cf_bm"
+    ],
+    "policy_url": "https://vimeo.com/privacy",
+    "embed": true,
+    "description": "Plays Vimeo videos, which lets Vimeo set cookies."
+  },
+  {
+    "id": "google-maps",
+    "name": "Google Maps",
+    "category": "marketing",
+    "src": [
+      "google.com/maps/embed",
+      "maps.googleapis.com",
+      "maps.google.com/maps",
+      "maps.google.com/?"
+    ],
+    "inline": [
+      "google.maps.Map(",
+      "maps.googleapis.com/maps/api/js"
+    ],
+    "cookies": [
+      "NID",
+      "CONSENT"
+    ],
+    "policy_url": "https://policies.google.com/privacy",
+    "embed": true,
+    "description": "Shows an interactive Google map and shares your visit with Google."
+  },
+  {
+    "id": "recaptcha",
+    "name": "Google reCAPTCHA",
+    "category": "necessary",
+    "src": [
+      "google.com/recaptcha/",
+      "gstatic.com/recaptcha/",
+      "recaptcha.net/recaptcha/"
+    ],
+    "inline": [
+      "grecaptcha.execute(",
+      "grecaptcha.ready(",
+      "grecaptcha.render("
+    ],
+    "cookies": [
+      "_GRECAPTCHA"
+    ],
+    "policy_url": "https://policies.google.com/privacy",
+    "embed": false,
+    "description": "Protects forms from spam and bots, so it is needed for those forms to work safely."
+  },
+  {
+    "id": "facebook-embed",
+    "name": "Facebook",
+    "category": "marketing",
+    "src": [
+      "facebook.com/plugins/",
+      "connect.facebook.net/"
+    ],
+    "inline": [
+      "FB.init(",
+      "/sdk.js#xfbml"
+    ],
+    "cookies": [
+      "datr",
+      "fr",
+      "sb"
+    ],
+    "policy_url": "https://www.facebook.com/privacy/policy/",
+    "embed": true,
+    "description": "Shows Facebook posts, videos or buttons and lets Facebook set cookies."
+  },
+  {
+    "id": "instagram-embed",
+    "name": "Instagram",
+    "category": "marketing",
+    "src": [
+      "instagram.com/embed.js",
+      "platform.instagram.com",
+      "instagram.com/p/",
+      "instagram.com/reel/",
+      "instagram.com/tv/"
+    ],
+    "inline": [
+      "instgrm.Embeds.process("
+    ],
+    "cookies": [
+      "ig_did",
+      "mid",
+      "csrftoken"
+    ],
+    "policy_url": "https://privacycenter.instagram.com/policy",
+    "embed": true,
+    "description": "Shows Instagram posts and lets Instagram set cookies."
+  },
+  {
+    "id": "x-embed",
+    "name": "X (Twitter)",
+    "category": "marketing",
+    "src": [
+      "platform.twitter.com",
+      "platform.x.com",
+      "syndication.twitter.com"
+    ],
+    "inline": [
+      "twttr.widgets"
+    ],
+    "cookies": [
+      "guest_id",
+      "personalization_id"
+    ],
+    "policy_url": "https://x.com/en/privacy",
+    "embed": true,
+    "description": "Shows posts from X (Twitter) and lets X set cookies."
+  },
+  {
+    "id": "calendly",
+    "name": "Calendly",
+    "category": "marketing",
+    "src": [
+      "assets.calendly.com",
+      "calendly.com/"
+    ],
+    "inline": [
+      "Calendly.initInlineWidget(",
+      "Calendly.initPopupWidget("
+    ],
+    "cookies": [
+      "__cf_bm"
+    ],
+    "policy_url": "https://calendly.com/privacy",
+    "embed": true,
+    "description": "Shows a Calendly booking form so you can schedule a meeting."
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify",
+    "category": "marketing",
+    "src": [
+      "open.spotify.com/embed",
+      "embed.spotify.com",
+      "open.spotify.com/embed-podcast"
+    ],
+    "inline": [
+      "spotify.com/embed/iframe-api"
+    ],
+    "cookies": [
+      "sp_t",
+      "sp_landing"
+    ],
+    "policy_url": "https://www.spotify.com/legal/privacy-policy/",
+    "embed": true,
+    "description": "Plays Spotify music or podcasts and lets Spotify set cookies."
+  },
+  {
+    "id": "soundcloud",
+    "name": "SoundCloud",
+    "category": "marketing",
+    "src": [
+      "w.soundcloud.com/player",
+      "w.soundcloud.com/player/api.js"
+    ],
+    "inline": [
+      "SC.Widget("
+    ],
+    "cookies": [
+      "sc_anonymous_id"
+    ],
+    "policy_url": "https://soundcloud.com/pages/privacy",
+    "embed": true,
+    "description": "Plays SoundCloud audio and lets SoundCloud set cookies."
+  }
+]
