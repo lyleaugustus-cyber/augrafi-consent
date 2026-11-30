@@ -1,0 +1,116 @@
+<?php
+namespace Augrafi\Consent\Tests\Blocker;
+
+use Augrafi\Consent\Blocker\Exclusions;
+use Augrafi\Consent\Tests\TestCase;
+use Brain\Monkey\Functions;
+
+class ExclusionsTest extends TestCase {
+
+	protected function set_up() {
+		parent::set_up();
+		$this->options['agc_settings'] = [ 'enabled' => true ];
+		$this->normal_request();
+		$_GET = [];
+	}
+
+	protected function tear_down() {
+		$_GET = [];
+		parent::tear_down();
+	}
+
+	/** Stubs every WordPress function Exclusions consults so that a plain front-end request results. */
+	private function normal_request( array $overrides = [] ): void {
+		$defaults = [
+			'is_admin'               => false,
+			'wp_doing_ajax'          => false,
+			'is_feed'                => false,
+			'is_customize_preview'   => false,
+			'current_user_can'       => false,
+			'headers_list'           => [ 'Content-Type: text/html; charset=UTF-8' ],
+			'et_core_is_fb_enabled'  => false,
+		];
+		foreach ( array_merge( $defaults, $overrides ) as $fn => $value ) {
+			Functions\when( $fn )->justReturn( $value );
+		}
+		Functions\when( 'get_query_var' )->justReturn( '' );
+	}
+
+	public function test_runs_on_normal_front_end() {
+		$this->assertTrue( Exclusions::should_rewrite() );
+	}
+
+	public function test_skips_when_disabled() {
+		$this->options['agc_settings'] = [ 'enabled' => false ];
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
+	public function test_skips_admin_ajax_feed_customizer() {
+		foreach ( [ 'is_admin', 'wp_doing_ajax', 'is_feed', 'is_customize_preview' ] as $fn ) {
+			$this->normal_request( [ $fn => true ] );
+			$this->assertFalse( Exclusions::should_rewrite(), $fn );
+		}
+	}
+
+	public function test_skips_sitemap() {
+		Functions\when( 'get_query_var' )->alias(
+			static function ( $var ) {
+				return 'sitemap' === $var ? 'posts' : '';
+			}
+		);
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_skips_rest_request() {
+		define( 'REST_REQUEST', true );
+		$this->normal_request();
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
+	public function test_skips_divi_builder_query_vars() {
+		foreach ( Exclusions::DIVI_BUILDER_VARS as $var ) {
+			Functions\when( 'get_query_var' )->alias(
+				static function ( $name ) use ( $var ) {
+					return $var === $name ? '1' : '';
+				}
+			);
+			$this->assertFalse( Exclusions::should_rewrite(), 'query var ' . $var );
+		}
+		Functions\when( 'get_query_var' )->justReturn( '' );
+		foreach ( Exclusions::DIVI_BUILDER_VARS as $var ) {
+			$_GET = [ $var => '1' ];
+			$this->assertFalse( Exclusions::should_rewrite(), '$_GET ' . $var );
+		}
+	}
+
+	public function test_skips_divi_builder_flag_function() {
+		$this->normal_request( [ 'et_core_is_fb_enabled' => true ] );
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
+	public function test_skips_admins_only_when_option_on() {
+		$this->normal_request( [ 'current_user_can' => true ] );
+		$this->assertTrue( Exclusions::should_rewrite(), 'option off: admins are rewritten too' );
+
+		$this->options['agc_settings'] = [ 'enabled' => true, 'disable_for_admins' => true ];
+		$this->assertFalse( Exclusions::should_rewrite() );
+
+		$this->normal_request( [ 'current_user_can' => false ] );
+		$this->assertTrue( Exclusions::should_rewrite(), 'option on: visitors are rewritten' );
+	}
+
+	public function test_skips_non_html_content_type() {
+		foreach ( [ 'application/json', 'text/plain', 'application/xml' ] as $type ) {
+			$this->normal_request( [ 'headers_list' => [ 'X-Foo: bar', 'content-type: ' . $type . '; charset=utf-8' ] ] );
+			$this->assertFalse( Exclusions::should_rewrite(), $type );
+		}
+		$this->normal_request( [ 'headers_list' => [ 'Content-Type: application/xhtml+xml' ] ] );
+		$this->assertTrue( Exclusions::should_rewrite() );
+		$this->normal_request( [ 'headers_list' => [] ] );
+		$this->assertTrue( Exclusions::should_rewrite(), 'no Content-Type header yet: PHP defaults to HTML' );
+	}
+}

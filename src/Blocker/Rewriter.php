@@ -35,7 +35,14 @@ class Rewriter {
 		'text/livescript',
 		'text/x-ecmascript',
 		'text/x-javascript',
+		// Cache/performance plugins rename executable scripts to these types and move src to a data attribute.
+		'rocketlazyloadscript',
+		'litespeed/javascript',
 	];
+
+	/** Types lazy-loading plugins use, and the attributes they move src into (in priority order, after src). */
+	private const LAZY_SCRIPT_TYPES = [ 'rocketlazyloadscript', 'litespeed/javascript' ];
+	private const LAZY_SCRIPT_SRC_ATTRS = [ 'data-rocket-src', 'data-src' ];
 
 	/** Link rel values that make the browser fetch the target before any consent. */
 	private const FETCHING_RELS = [ 'preload', 'prefetch', 'modulepreload' ];
@@ -141,7 +148,19 @@ class Rewriter {
 			return null;
 		}
 
-		$src = $p->get_attribute( 'src' );
+		$src        = $p->get_attribute( 'src' );
+		$lazy_attrs = [];
+		if ( in_array( strtolower( trim( explode( ';', $type, 2 )[0] ) ), self::LAZY_SCRIPT_TYPES, true ) ) {
+			foreach ( self::LAZY_SCRIPT_SRC_ATTRS as $attr ) {
+				$value = $p->get_attribute( $attr );
+				if ( is_string( $value ) ) {
+					$lazy_attrs[] = $attr;
+					if ( null === $src ) {
+						$src = $value;
+					}
+				}
+			}
+		}
 		if ( null === $src ) {
 			$service = $this->library->match_inline( $body );
 		} elseif ( is_string( $src ) && '' !== trim( $src ) ) {
@@ -161,6 +180,9 @@ class Rewriter {
 		if ( is_string( $src ) ) {
 			$p->set_attribute( 'data-agc-src', $src );
 			$p->remove_attribute( 'src' );
+			foreach ( $lazy_attrs as $attr ) {
+				$p->remove_attribute( $attr );
+			}
 		}
 		$p->set_attribute( 'type', 'text/plain' );
 		$p->set_attribute( 'data-agc-service', $service->id );

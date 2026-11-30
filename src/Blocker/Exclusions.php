@@ -1,0 +1,63 @@
+<?php
+namespace Augrafi\Consent\Blocker;
+
+use Augrafi\Consent\Settings\Settings;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Decides whether the current request's HTML may be rewritten.
+ * Anything that is not a normal front-end HTML page is left alone.
+ */
+class Exclusions {
+
+	/**
+	 * Query vars / URL params that mark the Divi Visual Builder or its previews.
+	 *
+	 * TODO verify on a real site: this list must be checked against Divi 5 (it was written
+	 * without access to Divi 5 source). `et_core_is_fb_enabled()` is also consulted as the builder flag.
+	 */
+	const DIVI_BUILDER_VARS = [ 'et_fb', 'et_bfb', 'et_pb_preview', 'et_block_layout_preview' ];
+
+	public static function should_rewrite(): bool {
+		$settings = Settings::get();
+
+		if ( empty( $settings['enabled'] ) ) {
+			return false;
+		}
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return false;
+		}
+		if ( is_feed() || is_customize_preview() || '' !== (string) get_query_var( 'sitemap' ) ) {
+			return false;
+		}
+		if ( self::is_divi_builder() ) {
+			return false;
+		}
+		if ( ! empty( $settings['disable_for_admins'] ) && current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+		return self::is_html_response();
+	}
+
+	private static function is_divi_builder(): bool {
+		foreach ( self::DIVI_BUILDER_VARS as $var ) {
+			if ( '' !== (string) get_query_var( $var ) || isset( $_GET[ $var ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only detection.
+				return true;
+			}
+		}
+		return function_exists( 'et_core_is_fb_enabled' ) && et_core_is_fb_enabled();
+	}
+
+	/** True unless a Content-Type header has already been set to something other than HTML. */
+	private static function is_html_response(): bool {
+		foreach ( headers_list() as $header ) {
+			if ( 0 !== stripos( $header, 'content-type:' ) ) {
+				continue;
+			}
+			$type = strtolower( trim( explode( ';', substr( $header, strlen( 'content-type:' ) ), 2 )[0] ) );
+			return in_array( $type, [ 'text/html', 'application/xhtml+xml' ], true );
+		}
+		return true; // PHP sends text/html by default.
+	}
+}
