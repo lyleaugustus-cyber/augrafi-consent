@@ -89,4 +89,18 @@ class OutputBufferTest extends TestCase {
 		$this->assertSame( $level, ob_get_level() );
 		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
 	}
+
+	public function test_throwing_error_listener_cannot_escape() {
+		Functions\when( 'get_option' )->alias(
+			static function () {
+				throw new \RuntimeException( 'boom' );
+			}
+		);
+		\Brain\Monkey\Actions\expectDone( 'agc_rewriter_error' )->once()->whenHappen(
+			static function () {
+				throw new \LogicException( 'listener' );
+			}
+		);
+		$this->assertSame( self::PAGE, OutputBuffer::callback( self::PAGE ) );
+	}
 }

@@ -41,9 +41,19 @@ class Exclusions {
 	}
 
 	private static function is_divi_builder(): bool {
-		foreach ( self::DIVI_BUILDER_VARS as $var ) {
+		/** Filter so the list can be corrected without a plugin release. @param string[] $vars */
+		$vars = (array) apply_filters( 'agc_divi_builder_vars', self::DIVI_BUILDER_VARS );
+		foreach ( $vars as $var ) {
 			if ( '' !== (string) get_query_var( $var ) || isset( $_GET[ $var ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only detection.
 				return true;
+			}
+		}
+		// Catch-all: an editor request carrying any Divi builder-style param.
+		if ( current_user_can( 'edit_posts' ) ) {
+			foreach ( array_keys( $_GET ) as $name ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				if ( 0 === strpos( (string) $name, 'et_fb' ) || 0 === strpos( (string) $name, 'et_pb_' ) ) {
+					return true;
+				}
 			}
 		}
 		return function_exists( 'et_core_is_fb_enabled' ) && et_core_is_fb_enabled();

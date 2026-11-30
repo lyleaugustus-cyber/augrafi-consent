@@ -150,7 +150,8 @@ class Rewriter {
 
 		$src        = $p->get_attribute( 'src' );
 		$lazy_attrs = [];
-		if ( in_array( strtolower( trim( explode( ';', $type, 2 )[0] ) ), self::LAZY_SCRIPT_TYPES, true ) ) {
+		$is_lazy    = in_array( strtolower( trim( explode( ';', $type, 2 )[0] ) ), self::LAZY_SCRIPT_TYPES, true );
+		if ( $is_lazy ) {
 			foreach ( self::LAZY_SCRIPT_SRC_ATTRS as $attr ) {
 				$value = $p->get_attribute( $attr );
 				if ( is_string( $value ) ) {
@@ -174,7 +175,13 @@ class Rewriter {
 			return null;
 		}
 
-		if ( null !== $p->get_attribute( 'type' ) ) {
+		if ( $is_lazy ) {
+			// The lazy type is only the cache plugin's marker; restoring it would leave the script inert.
+			// Restore as a classic script, keeping only a module hint.
+			if ( 'module' === strtolower( trim( (string) $p->get_attribute( 'data-rocket-type' ) ) ) ) {
+				$p->set_attribute( 'data-agc-type', 'module' );
+			}
+		} elseif ( null !== $p->get_attribute( 'type' ) ) {
 			$p->set_attribute( 'data-agc-type', $type );
 		}
 		if ( is_string( $src ) ) {

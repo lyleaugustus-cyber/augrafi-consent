@@ -302,7 +302,7 @@ class RewriterTest extends TestCase {
 
 		$this->assertStringContainsString( 'data-agc-src="https://www.googletagmanager.com/gtag/js?id=G-1"', $out );
 		$this->assertStringNotContainsString( 'data-rocket-src', $out );
-		$this->assertStringContainsString( 'data-agc-type="rocketlazyloadscript"', $out );
+		$this->assertStringNotContainsString( 'data-agc-type', $out );
 		$this->assertStringContainsString( 'type="text/plain"', $out );
 		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
 	}
@@ -310,7 +310,7 @@ class RewriterTest extends TestCase {
 	public function test_blocks_wp_rocket_lazy_inline_script() {
 		$out = $this->rewriter()->rewrite( '<script type="rocketlazyloadscript">window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag(\'config\', \'G-ABC\');</script>' );
 
-		$this->assertStringContainsString( 'data-agc-type="rocketlazyloadscript"', $out );
+		$this->assertStringNotContainsString( 'data-agc-type', $out );
 		$this->assertStringContainsString( 'type="text/plain"', $out );
 		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
 		$this->assertStringContainsString( 'data-agc-category="analytics"', $out );
@@ -321,7 +321,7 @@ class RewriterTest extends TestCase {
 
 		$this->assertStringContainsString( 'data-agc-src="https://www.googletagmanager.com/gtag/js?id=G-1"', $out );
 		$this->assertDoesNotMatchRegularExpression( '/\sdata-src=/', $out );
-		$this->assertStringContainsString( 'data-agc-type="litespeed/javascript"', $out );
+		$this->assertStringNotContainsString( 'data-agc-type', $out );
 		$this->assertStringContainsString( 'type="text/plain"', $out );
 		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
 	}
@@ -329,12 +329,17 @@ class RewriterTest extends TestCase {
 	public function test_blocks_litespeed_lazy_inline_script() {
 		$out = $this->rewriter()->rewrite( '<script type="litespeed/javascript">window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag(\'config\', \'G-ABC\');</script>' );
 
-		$this->assertStringContainsString( 'data-agc-type="litespeed/javascript"', $out );
+		$this->assertStringNotContainsString( 'data-agc-type', $out );
 		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
 	}
 
 	public function test_non_tracker_lazy_script_is_untouched() {
 		$html = '<script type="rocketlazyloadscript" data-rocket-src="https://example.com/app.js"></script>';
 		$this->assertSame( $html, $this->rewriter()->rewrite( $html ) );
+	}
+
+	public function test_lazy_script_keeps_module_hint_only() {
+		$out = $this->rewriter()->rewrite( '<script type="rocketlazyloadscript" data-rocket-type="module" data-rocket-src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' );
+		$this->assertStringContainsString( 'data-agc-type="module"', $out );
 	}
 }

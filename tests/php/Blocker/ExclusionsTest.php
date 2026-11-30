@@ -113,4 +113,29 @@ class ExclusionsTest extends TestCase {
 		$this->normal_request( [ 'headers_list' => [] ] );
 		$this->assertTrue( Exclusions::should_rewrite(), 'no Content-Type header yet: PHP defaults to HTML' );
 	}
+
+	public function test_divi_vars_are_filterable() {
+		Functions\when( 'get_query_var' )->alias(
+			static function ( $name ) {
+				return 'et_custom' === $name ? '1' : '';
+			}
+		);
+		$this->assertTrue( Exclusions::should_rewrite() );
+		\Brain\Monkey\Filters\expectApplied( 'agc_divi_builder_vars' )->once()->andReturn( [ 'et_custom' ] );
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
+	public function test_editor_with_divi_style_param_is_treated_as_builder() {
+		$_GET = [ 'et_pb_new_thing' => '1' ];
+		$this->assertTrue( Exclusions::should_rewrite(), 'visitor without edit_posts is rewritten' );
+
+		$this->normal_request( [ 'current_user_can' => true ] );
+		$this->assertFalse( Exclusions::should_rewrite() );
+
+		$_GET = [ 'et_fb_future' => '1' ];
+		$this->assertFalse( Exclusions::should_rewrite() );
+
+		$_GET = [ 'other' => '1' ];
+		$this->assertTrue( Exclusions::should_rewrite() );
+	}
 }

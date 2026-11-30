@@ -31,7 +31,11 @@ class OutputBuffer {
 			$rewriter = new Rewriter( new ServiceLibrary( $settings ), (string) $settings['consent_mode'] );
 			return $rewriter->rewrite( $html );
 		} catch ( \Throwable $e ) {
-			do_action( 'agc_rewriter_error', $e );
+			try {
+				do_action( 'agc_rewriter_error', $e );
+			} catch ( \Throwable $ignored ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+				// A failing listener must not break the page.
+			}
 			return $html;
 		}
 	}
