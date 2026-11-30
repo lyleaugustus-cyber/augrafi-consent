@@ -70,7 +70,10 @@ class Rewriter {
 	/** @var ServiceLibrary */
 	private $library;
 
-	/** @var string 'basic' or 'advanced'. Stored for the advanced-mode behaviour added later. */
+	/** Services Google Consent Mode "advanced" lets load straight away, in denied state. */
+	private const ADVANCED_MODE_SERVICES = [ 'ga4', 'gtm', 'google-ads' ];
+
+	/** @var string 'basic' or 'advanced'. In advanced mode the Google tags above are not blocked. */
 	private $consent_mode;
 
 	public function __construct( ServiceLibrary $library, string $consent_mode = 'basic' ) {
@@ -136,8 +139,8 @@ class Rewriter {
 	private function block_script( string $open_tag, string $body ): ?string {
 		// The processor treats a script without its closer as incomplete, so give it one and strip it after.
 		$p = new \WP_HTML_Tag_Processor( $open_tag . '</script>' );
-		if ( ! $p->next_tag( 'script' ) || null !== $p->get_attribute( 'data-agc-service' ) ) {
-			return null;
+		if ( ! $p->next_tag( 'script' ) || null !== $p->get_attribute( 'data-agc-service' ) || null !== $p->get_attribute( 'data-agc-skip' ) ) {
+			return null; // Already handled, or one of our own scripts (e.g. the Consent Mode default).
 		}
 
 		$type = $p->get_attribute( 'type' );
@@ -275,6 +278,9 @@ class Rewriter {
 	 */
 	private function blocking_category( ?Service $service ): ?string {
 		if ( null === $service ) {
+			return null;
+		}
+		if ( 'advanced' === $this->consent_mode && in_array( $service->id, self::ADVANCED_MODE_SERVICES, true ) ) {
 			return null;
 		}
 		$category = $this->library->effective_category( $service->id );

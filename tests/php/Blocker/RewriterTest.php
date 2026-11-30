@@ -342,4 +342,30 @@ class RewriterTest extends TestCase {
 		$out = $this->rewriter()->rewrite( '<script type="rocketlazyloadscript" data-rocket-type="module" data-rocket-src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' );
 		$this->assertStringContainsString( 'data-agc-type="module"', $out );
 	}
+
+	public function test_advanced_mode_leaves_google_tags() {
+		$lib      = new ServiceLibrary( Settings::defaults() );
+		$advanced = new Rewriter( $lib, 'advanced' );
+		foreach ( [ 'ga4.html', 'gtm.html' ] as $name ) {
+			$html = $this->fixture( $name );
+			$this->assertSame( $html, $advanced->rewrite( $html ), $name );
+		}
+		$ads = '<script async src="https://www.googleadservices.com/pagead/conversion.js"></script>';
+		$this->assertSame( $ads, $advanced->rewrite( $ads ) );
+	}
+
+	public function test_advanced_mode_still_blocks_other_services() {
+		$out = ( new Rewriter( new ServiceLibrary( Settings::defaults() ), 'advanced' ) )->rewrite( $this->fixture( 'meta-pixel.html' ) );
+		$this->assertStringContainsString( 'data-agc-service="meta-pixel"', $out );
+	}
+
+	public function test_basic_mode_blocks_google_tags() {
+		$out = ( new Rewriter( new ServiceLibrary( Settings::defaults() ), 'basic' ) )->rewrite( $this->fixture( 'ga4.html' ) );
+		$this->assertStringContainsString( 'data-agc-service="ga4"', $out );
+	}
+
+	public function test_data_agc_skip_script_is_untouched() {
+		$html = '<script data-agc-skip>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag(\'consent\',\'default\',{});</script>';
+		$this->assertSame( $html, $this->rewriter()->rewrite( $html ) );
+	}
 }
