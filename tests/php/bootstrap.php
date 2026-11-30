@@ -21,19 +21,17 @@ if ( ! defined( 'AGC_URL' ) ) {
 // At runtime WordPress 6.3+ provides these classes.
 if ( ! class_exists( 'WP_HTML_Tag_Processor', false ) ) {
 	$agc_wp_includes = dirname( __DIR__, 2 ) . '/vendor/roots/wordpress-no-content/wp-includes/';
-	if ( ! function_exists( 'wp_has_noncharacters' ) ) {
-		require_once $agc_wp_includes . 'compat-utf8.php';
-		require_once $agc_wp_includes . 'utf8.php';
-	}
 	if ( ! function_exists( 'wp_kses_uri_attributes' ) ) {
 		/** Minimal stand-in for the kses helper the tag processor consults. */
 		function wp_kses_uri_attributes() {
 			return [ 'action', 'archive', 'background', 'cite', 'classid', 'codebase', 'data', 'formaction', 'href', 'icon', 'longdesc', 'manifest', 'poster', 'profile', 'src', 'usemap', 'xmlns' ];
 		}
 	}
-	require_once $agc_wp_includes . 'class-wp-token-map.php';
-	foreach ( [ 'html5-named-character-references', 'class-wp-html-attribute-token', 'class-wp-html-span', 'class-wp-html-text-replacement', 'class-wp-html-decoder', 'class-wp-html-tag-processor' ] as $agc_file ) {
-		require_once $agc_wp_includes . 'html-api/' . $agc_file . '.php';
+	// Files differ between WordPress versions (6.3 has far fewer); load whichever exist, dependencies first.
+	foreach ( [ 'compat-utf8.php', 'utf8.php', 'class-wp-token-map.php', 'html-api/html5-named-character-references.php', 'html-api/class-wp-html-attribute-token.php', 'html-api/class-wp-html-span.php', 'html-api/class-wp-html-text-replacement.php', 'html-api/class-wp-html-decoder.php', 'html-api/class-wp-html-tag-processor.php' ] as $agc_file ) {
+		if ( is_readable( $agc_wp_includes . $agc_file ) ) {
+			require_once $agc_wp_includes . $agc_file;
+		}
 	}
 	unset( $agc_wp_includes, $agc_file );
 }

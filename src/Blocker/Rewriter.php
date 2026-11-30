@@ -15,26 +15,50 @@ defined( 'ABSPATH' ) || exit;
  */
 class Rewriter {
 
-	/** Script types that execute JavaScript. Anything else (JSON-LD, templates, import maps...) is data. */
+	/** Script types that execute JavaScript (HTML spec "JavaScript MIME type" list, plus module). Anything else is data. */
 	private const EXECUTABLE_TYPES = [
 		'',
-		'text/javascript',
 		'module',
-		'application/javascript',
-		'application/x-javascript',
 		'application/ecmascript',
+		'application/javascript',
+		'application/x-ecmascript',
+		'application/x-javascript',
 		'text/ecmascript',
+		'text/javascript',
+		'text/javascript1.0',
+		'text/javascript1.1',
+		'text/javascript1.2',
+		'text/javascript1.3',
+		'text/javascript1.4',
+		'text/javascript1.5',
+		'text/jscript',
+		'text/livescript',
+		'text/x-ecmascript',
+		'text/x-javascript',
 	];
 
+	/** Link rel values that make the browser fetch the target before any consent. */
+	private const FETCHING_RELS = [ 'preload', 'prefetch', 'modulepreload' ];
+
+	/** Attributes a lazy-loader script copies into src later. */
+	private const LAZY_IFRAME_ATTRS = [ 'data-src', 'data-lazy-src' ];
+
+	/** Attribute list of a start tag: quotes only open a value right after "=", as in the HTML tokenizer. */
+	private const ATTRS = '(?:[^>=]++|=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>]*+))*+';
+
 	/**
-	 * Walks the document once, in order, so comments and script bodies are consumed as units:
-	 * a "<script>" inside a comment, or "<noscript>" inside a JS string, is never mistaken for markup.
-	 * A script or noscript left unclosed runs to the end of the document, as a browser would parse it.
-	 * Groups: 1-3 script open/body/close, 4-6 noscript open/body/close.
+	 * Walks the document once, in order, consuming each construct as the browser would, so that
+	 * comments, attribute values, textareas and script bodies are units and never mistaken for markup.
+	 * A script or noscript left unclosed runs to the end of the document.
+	 * Named groups: so/sb/sc script open/body/close, no/nb noscript open/body, lk link, rt raw-text element.
+	 * Anything else matched (comments, other tags) is returned unchanged.
 	 */
-	private const BLOCK_PATTERN = '~<!--[^-]*+(?:-(?!->)[^-]*+)*+(?:-->|\z)'
-		. '|(<script\b(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+>)([^<]*+(?:<(?!/script\b)[^<]*+)*+)((?:</script\b[^>]*+>)?)'
-		. '|(<noscript\b[^>]*+>)([^<]*+(?:<(?!/noscript\b)[^<]*+)*+)((?:</noscript\b[^>]*+>)?)~i';
+	private const BLOCK_PATTERN = '~<!--(?:-?>|(?:[^-]++|-(?!-!?>))*+(?:--!?>|\z))'
+		. '|(?<so><script(?=[\s/>])' . self::ATTRS . '>)(?<sb>[^<]*+(?:<(?!/script(?=[\s/>]))[^<]*+)*+)(?<sc>(?:</script(?=[\s/>])[^>]*+>)?)'
+		. '|(?<no><noscript(?=[\s/>])' . self::ATTRS . '>)(?<nb>[^<]*+(?:<(?!/noscript(?=[\s/>]))[^<]*+)*+)(?:</noscript(?=[\s/>])[^>]*+>)?'
+		. '|(?<lk><link(?=[\s/>])' . self::ATTRS . '>)'
+		. '|<(?<rt>textarea|title|style|xmp|noembed|noframes|iframe)(?=[\s/>])' . self::ATTRS . '>[^<]*+(?:<(?!/(?P=rt)(?=[\s/>]))[^<]*+)*+(?:</(?P=rt)(?=[\s/>])[^>]*+>)?'
+		. '|<[a-z][^\s/>]*+' . self::ATTRS . '>~i';
 
 	/** @var ServiceLibrary */
 	private $library;
@@ -54,7 +78,10 @@ class Rewriter {
 
 		$result = preg_replace_callback( self::BLOCK_PATTERN, [ $this, 'rewrite_block' ], $html );
 		if ( null === $result ) {
-			// PCRE gave up (e.g. a limit was hit); still handle iframes and images on the original.
+			// PCRE gave up (e.g. a limit was hit): scripts stay as they were, but report it and still handle embeds.
+			if ( function_exists( 'do_action' ) ) {
+				do_action( 'agc_rewriter_error', preg_last_error() );
+			}
 			$result = $html;
 		}
 
@@ -65,14 +92,35 @@ class Rewriter {
 	 * @param string[] $m Regex match; see BLOCK_PATTERN for the groups.
 	 */
 	private function rewrite_block( array $m ): string {
-		if ( isset( $m[1] ) && '' !== $m[1] ) {
-			$open = $this->block_script( $m[1], $m[2] );
-			return null === $open ? $m[0] : $open . $m[2] . $m[3];
+		if ( isset( $m['so'] ) && '' !== $m['so'] ) {
+			$open = $this->block_script( $m['so'], $m['sb'] );
+			return null === $open ? $m[0] : $open . $m['sb'] . ( $m['sc'] ?? '' );
 		}
-		if ( isset( $m[4] ) && '' !== $m[4] ) {
-			return $this->noscript_loads_blockable( $m[5] ) ? '' : $m[0];
+		if ( isset( $m['no'] ) && '' !== $m['no'] ) {
+			return $this->noscript_loads_blockable( $m['nb'] ) ? '' : $m[0];
 		}
-		return $m[0]; // Comment.
+		if ( isset( $m['lk'] ) && '' !== $m['lk'] ) {
+			return $this->is_blockable_preload( $m['lk'] ) ? '' : $m[0];
+		}
+		return $m[0]; // Comment, raw-text element or other tag.
+	}
+
+	/** A preload/prefetch of a tracker file fetches it (and tells the tracker the visitor's IP) before consent. */
+	private function is_blockable_preload( string $link_tag ): bool {
+		$p = new \WP_HTML_Tag_Processor( $link_tag );
+		if ( ! $p->next_tag( 'link' ) ) {
+			return false;
+		}
+		$rel  = $p->get_attribute( 'rel' );
+		$href = $p->get_attribute( 'href' );
+		if ( ! is_string( $rel ) || ! is_string( $href ) || '' === trim( $href ) ) {
+			return false;
+		}
+		$tokens = preg_split( '/\s+/', strtolower( trim( $rel ) ) );
+		if ( ! array_intersect( $tokens, self::FETCHING_RELS ) ) {
+			return false;
+		}
+		return null !== $this->blocking_category( $this->library->match_url( $href ) );
 	}
 
 	/**
@@ -89,7 +137,7 @@ class Rewriter {
 		if ( ! is_string( $type ) ) {
 			$type = ''; // Absent, or a bare "type" attribute: both run as JavaScript.
 		}
-		if ( ! in_array( strtolower( trim( $type ) ), self::EXECUTABLE_TYPES, true ) ) {
+		if ( ! $this->is_executable_type( $type ) ) {
 			return null;
 		}
 
@@ -121,6 +169,15 @@ class Rewriter {
 		return substr( $p->get_updated_html(), 0, -strlen( '</script>' ) );
 	}
 
+	/** Case-insensitive, ignoring MIME parameters such as ";charset=utf-8" (the spec compares the essence). */
+	private function is_executable_type( string $type ): bool {
+		$essence = strtolower( trim( explode( ';', $type, 2 )[0] ) );
+		if ( 'module' === strtolower( trim( $type ) ) ) {
+			return true;
+		}
+		return 'module' !== $essence && in_array( $essence, self::EXECUTABLE_TYPES, true );
+	}
+
 	/**
 	 * A noscript fallback for a blocked tracker (GTM iframe, Meta pixel image) would load
 	 * for visitors without JavaScript, who cannot consent. Look at what it would fetch.
@@ -143,20 +200,40 @@ class Rewriter {
 			if ( 'IFRAME' !== $tag && 'IMG' !== $tag ) {
 				continue;
 			}
-			$src = $p->get_attribute( 'src' );
-			if ( ! is_string( $src ) || '' === trim( $src ) || null !== $p->get_attribute( 'data-agc-service' ) ) {
-				continue;
-			}
-			$service  = $this->library->match_url( $src );
-			$category = $this->blocking_category( $service );
-			if ( null === $category ) {
+			if ( null !== $p->get_attribute( 'data-agc-service' ) ) {
 				continue;
 			}
 
-			$p->set_attribute( 'data-agc-src', $src );
-			$p->remove_attribute( 'src' );
+			// src first, then (iframes only) the attributes lazy-loaders copy into src later.
+			$attrs   = 'IFRAME' === $tag ? array_merge( [ 'src' ], self::LAZY_IFRAME_ATTRS ) : [ 'src' ];
+			$service = null;
+			$url     = '';
+			$matched = [];
+			foreach ( $attrs as $attr ) {
+				$value = $p->get_attribute( $attr );
+				if ( ! is_string( $value ) || '' === trim( $value ) ) {
+					continue;
+				}
+				$candidate = $this->library->match_url( $value );
+				if ( null === $this->blocking_category( $candidate ) ) {
+					continue;
+				}
+				$matched[] = $attr;
+				if ( null === $service ) {
+					$service = $candidate;
+					$url     = $value;
+				}
+			}
+			if ( null === $service ) {
+				continue;
+			}
+
+			$p->set_attribute( 'data-agc-src', $url );
+			foreach ( $matched as $attr ) {
+				$p->remove_attribute( $attr );
+			}
 			$p->set_attribute( 'data-agc-service', $service->id );
-			$p->set_attribute( 'data-agc-category', $category );
+			$p->set_attribute( 'data-agc-category', $this->library->effective_category( $service->id ) );
 			if ( 'IFRAME' === $tag ) {
 				$p->add_class( 'agc-blocked' );
 			}
