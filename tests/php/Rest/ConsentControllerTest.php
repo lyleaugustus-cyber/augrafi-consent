@@ -155,21 +155,41 @@ class ConsentControllerTest extends TestCase {
 		$this->assertSame( IpHasher::hash( '203.0.113.7' ), $this->db->inserts[0][1]['ip_hash'] );
 	}
 
-	public function test_rate_limited_after_30() {
-		for ( $i = 1; $i <= 30; $i++ ) {
+	public function test_rate_limited_after_120_by_default() {
+		for ( $i = 1; $i <= 120; $i++ ) {
 			$res = $this->controller->handle( $this->request( $this->payload() ) );
 			$this->assertSame( 201, $res->get_status(), "request $i" );
 		}
-		$this->assertError( $this->controller->handle( $this->request( $this->payload() ) ), 'agc_rate_limited', 429 );
-		$this->assertCount( 30, $this->db->inserts );
+		$blocked = $this->controller->handle( $this->request( $this->payload() ) );
+		$this->assertInstanceOf( \WP_REST_Response::class, $blocked );
+		$this->assertSame( 429, $blocked->get_status() );
+		$this->assertSame( 'agc_rate_limited', $blocked->get_data()['code'] );
+		$this->assertCount( 120, $this->db->inserts );
 		$key = 'agc_rl_' . IpHasher::hash( '203.0.113.7' );
 		$this->assertArrayHasKey( $key, $this->transients );
 		$this->assertGreaterThan( 0, $this->transient_ttl[ $key ] );
 		$this->assertLessThanOrEqual( HOUR_IN_SECONDS, $this->transient_ttl[ $key ] );
 	}
 
+	public function test_rate_limited_response_has_retry_after_until_window_reset() {
+		$key = 'agc_rl_' . IpHasher::hash( '203.0.113.7' );
+		$this->transients[ $key ] = [ 'count' => 120, 'expires' => time() + 1800 ];
+		$blocked = $this->controller->handle( $this->request( $this->payload() ) );
+		$this->assertSame( 429, $blocked->get_status() );
+		$retry = (int) $blocked->get_headers()['Retry-After'];
+		$this->assertGreaterThan( 1700, $retry );
+		$this->assertLessThanOrEqual( 1800, $retry );
+	}
+
+	public function test_rate_limit_is_filterable() {
+		\Brain\Monkey\Filters\expectApplied( 'agc_consent_rate_limit' )->andReturn( 2 );
+		$this->assertSame( 201, $this->controller->handle( $this->request( $this->payload() ) )->get_status() );
+		$this->assertSame( 201, $this->controller->handle( $this->request( $this->payload() ) )->get_status() );
+		$this->assertSame( 429, $this->controller->handle( $this->request( $this->payload() ) )->get_status() );
+	}
+
 	public function test_rate_limit_is_per_ip() {
-		for ( $i = 0; $i < 31; $i++ ) {
+		for ( $i = 0; $i < 121; $i++ ) {
 			$this->controller->handle( $this->request( $this->payload() ) );
 		}
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';

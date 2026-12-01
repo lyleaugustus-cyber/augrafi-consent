@@ -83,10 +83,19 @@ if ( ! class_exists( 'WP_REST_Response', false ) ) {
 	class WP_REST_Response {
 		private $data;
 		private $status;
+		private $headers = [];
 
 		public function __construct( $data = null, $status = 200 ) {
 			$this->data   = $data;
 			$this->status = $status;
+		}
+
+		public function header( $key, $value, $replace = true ) {
+			$this->headers[ $key ] = $value;
+		}
+
+		public function get_headers() {
+			return $this->headers;
 		}
 
 		public function get_data() {

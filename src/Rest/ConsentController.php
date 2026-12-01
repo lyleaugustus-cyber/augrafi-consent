@@ -18,7 +18,7 @@ class ConsentController {
 	const METHODS       = [ 'accept_all', 'reject_all', 'custom', 'embed_placeholder' ];
 	const MAX_BODY      = 8192;
 	const MAX_PATH      = 255;
-	const RATE_LIMIT    = 30;
+	const RATE_LIMIT    = 120;
 	const RATE_PREFIX   = 'agc_rl_';
 	const UUID_V4_REGEX = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i';
 
@@ -59,8 +59,19 @@ class ConsentController {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
 
-		if ( $this->rate_limited( $ip ) ) {
-			return $this->error( 'agc_rate_limited', __( 'Too many requests.', 'augrafi-consent' ), 429 );
+		$retry_after = $this->rate_limited( $ip );
+		if ( $retry_after > 0 ) {
+			// A response (not a WP_Error) so the Retry-After header reaches the client.
+			$response = new \WP_REST_Response(
+				[
+					'code'    => 'agc_rate_limited',
+					'message' => __( 'Too many requests.', 'augrafi-consent' ),
+					'data'    => [ 'status' => 429 ],
+				],
+				429
+			);
+			$response->header( 'Retry-After', (string) $retry_after );
+			return $response;
 		}
 
 		$raw = (string) $request->get_body();
@@ -129,21 +140,25 @@ class ConsentController {
 
 	/**
 	 * Count this request against the caller's hourly budget. The window opens at the first request.
+	 *
+	 * @return int 0 when allowed; otherwise the seconds until the window resets.
 	 */
-	private function rate_limited( string $ip ): bool {
+	private function rate_limited( string $ip ): int {
 		$key   = self::RATE_PREFIX . IpHasher::hash( $ip );
 		$state = get_transient( $key );
 		$now   = time();
+		/** Requests per IP per hour. Raise it behind a shared NAT. @param int $limit */
+		$limit = max( 1, (int) apply_filters( 'agc_consent_rate_limit', self::RATE_LIMIT ) );
 
 		if ( ! is_array( $state ) || ! isset( $state['count'], $state['expires'] ) || $state['expires'] <= $now ) {
 			set_transient( $key, [ 'count' => 1, 'expires' => $now + HOUR_IN_SECONDS ], HOUR_IN_SECONDS );
-			return false;
+			return 0;
 		}
-		if ( (int) $state['count'] >= self::RATE_LIMIT ) {
-			return true;
+		if ( (int) $state['count'] >= $limit ) {
+			return max( 1, (int) $state['expires'] - $now );
 		}
 		set_transient( $key, [ 'count' => (int) $state['count'] + 1, 'expires' => (int) $state['expires'] ], max( 1, (int) $state['expires'] - $now ) );
-		return false;
+		return 0;
 	}
 
 	private function error( string $code, string $message, int $status = 400 ): \WP_Error {
