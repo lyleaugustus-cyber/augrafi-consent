@@ -271,7 +271,7 @@ class AdminControllerTest extends TestCase {
 		$data = $this->controller->match_site( $this->request( [], 'GET' ) )->get_data();
 		$this->assertSame( 'theme.json', $data['source'] );
 		$this->assertSame( '#336699', $data['style']['colors']['primary_bg'] );
-		$this->assertSame( 2, $data['matched'] );
+		$this->assertSame( 1, $data['matched'] );
 	}
 
 	public function test_scan_returns_found_errors_and_service_metadata() {

@@ -41,7 +41,7 @@ class SiteMatcher {
 	}
 
 	/**
-	 * @return array{source:string,style:array,matched:int} source is divi5, theme.json or none.
+	 * @return array{source:string,style:array,matched:int} source is divi5, theme.json or none; matched counts source colours mapped to roles, not derived ones (button text, secondary).
 	 */
 	public static function match_with_source(): array {
 		$source = 'divi5';
@@ -53,7 +53,7 @@ class SiteMatcher {
 		if ( ! $style ) {
 			return [ 'source' => 'none', 'style' => [], 'matched' => 0 ];
 		}
-		return [ 'source' => $source, 'style' => $style, 'matched' => count( $style['colors'] ) ];
+		return [ 'source' => $source, 'style' => $style, 'matched' => count( array_intersect_key( $style['colors'], array_flip( [ 'primary_bg', 'link', 'bg', 'text' ] ) ) ) ];
 	}
 
 	public static function is_divi5(): bool {

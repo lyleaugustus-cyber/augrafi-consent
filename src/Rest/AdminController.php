@@ -107,10 +107,7 @@ class AdminController {
 			[
 				'methods'             => 'GET',
 				'permission_callback' => [ self::class, 'can_manage' ],
-				'callback'            => static function ( $request ) {
-					global $wpdb;
-					return ( new self( new LogRepository( $wpdb ) ) )->match_site( $request );
-				},
+				'callback'            => [ self::class, 'match_site' ],
 			]
 		);
 	}
@@ -211,7 +208,7 @@ class AdminController {
 		return new \WP_REST_Response( $out, 200 );
 	}
 
-	public function match_site( $request ) {
+	public static function match_site( $request ) {
 		return new \WP_REST_Response( SiteMatcher::match_with_source(), 200 );
 	}
 

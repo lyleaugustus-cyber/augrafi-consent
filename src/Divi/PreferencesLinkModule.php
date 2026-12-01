@@ -30,7 +30,7 @@ class PreferencesLinkModule extends \ET_Builder_Module {
 			'alignment' => [
 				'label'       => __( 'Alignment', 'augrafi-consent' ),
 				'type'        => 'text_align',
-				'options'     => et_builder_get_text_orientation_options( [ 'justified' ] ),
+				'options'     => function_exists( 'et_builder_get_text_orientation_options' ) ? et_builder_get_text_orientation_options( [ 'justified' ] ) : [ 'left' => 'Left', 'center' => 'Center', 'right' => 'Right' ],
 				'option_category' => 'layout',
 				'tab_slug'    => 'advanced',
 				'toggle_slug' => 'alignment',

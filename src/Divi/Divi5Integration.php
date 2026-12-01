@@ -11,12 +11,10 @@ defined( 'ABSPATH' ) || exit;
 class Divi5Integration {
 
 	/**
-	 * Hook the module registration when Divi 5 is active.
+	 * Hook the module registration; Divi 5 is detected when the hook fires (register_module).
 	 */
 	public static function init(): void {
-		if ( ! SiteMatcher::is_divi5() ) {
-			return;
-		}
+		// Not gated on Divi here: plugins load before the Divi theme defines its constants. The hook never fires without Divi.
 		add_action( 'et_builder_ready', [ self::class, 'register_module' ] );
 	}
 
@@ -27,7 +25,7 @@ class Divi5Integration {
 	 * assumed from Divi's legacy-compatible module API. Everything is guarded, so a mismatch does nothing.
 	 */
 	public static function register_module(): void {
-		if ( ! class_exists( '\ET_Builder_Module' ) ) {
+		if ( ! SiteMatcher::is_divi5() || ! class_exists( '\ET_Builder_Module' ) ) {
 			return;
 		}
 		require_once __DIR__ . '/PreferencesLinkModule.php';

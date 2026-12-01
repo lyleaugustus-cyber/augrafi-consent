@@ -61,7 +61,7 @@ class SiteMatcherTest extends TestCase {
 
 		$result = SiteMatcher::match_with_source();
 		$this->assertSame( 'divi5', $result['source'] );
-		$this->assertSame( 8, $result['matched'] );
+		$this->assertSame( 4, $result['matched'] );
 		$c = $result['style']['colors'];
 		$this->assertSame( '#ff6600', $c['primary_bg'] );
 		$this->assertSame( '#0066cc', $c['link'] );
