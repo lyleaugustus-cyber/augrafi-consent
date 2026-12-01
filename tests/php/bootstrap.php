@@ -35,3 +35,8 @@ if ( ! class_exists( 'WP_HTML_Tag_Processor', false ) ) {
 	}
 	unset( $agc_wp_includes, $agc_file );
 }
+
+// Minimal stand-in so repositories can type-hint \wpdb; WordPress provides the real class at runtime.
+if ( ! class_exists( 'wpdb', false ) ) {
+	class wpdb {}
+}

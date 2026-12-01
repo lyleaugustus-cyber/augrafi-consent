@@ -17,5 +17,22 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', [ Frontend\Assets::class, 'enqueue' ], 1 );
 		add_action( 'wp_head', [ Frontend\Assets::class, 'print_head' ], 2 );
 		add_filter( 'script_loader_tag', [ Frontend\Assets::class, 'mark_script_tag' ], 10, 2 );
+
+		// Consent log: table created on activation, upgraded when agc_db_version differs, purged daily.
+		register_activation_hook(
+			$plugin_file,
+			static function (): void {
+				( new Log\LogTable() )->install();
+				Log\RetentionCron::schedule();
+			}
+		);
+		register_deactivation_hook( $plugin_file, [ Log\RetentionCron::class, 'unschedule' ] );
+		add_action(
+			'plugins_loaded',
+			static function (): void {
+				( new Log\LogTable() )->maybe_upgrade();
+			}
+		);
+		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
 	}
 }
