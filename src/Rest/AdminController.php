@@ -112,6 +112,24 @@ class AdminController {
 		);
 	}
 
+	/**
+	 * Hook on agc_register_admin_routes.
+	 */
+	public static function register_cookie_policy_route(): void {
+		register_rest_route(
+			self::NAMESPACE_,
+			'/pages/cookie-policy',
+			[
+				'methods'             => 'POST',
+				'permission_callback' => [ self::class, 'can_manage' ],
+				'callback'            => static function ( $request ) {
+					global $wpdb;
+					return ( new self( new LogRepository( $wpdb ) ) )->create_cookie_policy_page( $request );
+				},
+			]
+		);
+	}
+
 	// Settings --------------------------------------------------------------------
 
 	public function get_settings( $request ) {
@@ -362,15 +380,86 @@ class AdminController {
 		return new \WP_REST_Response( $this->me_data(), 200 );
 	}
 
+	// Pages -----------------------------------------------------------------------
+
+	/**
+	 * Create the draft "Cookie Policy" page holding the declaration shortcode, or return the one already stored.
+	 */
+	public function create_cookie_policy_page( $request ) {
+		$stored = (int) Settings::get()['cookie_policy_page_id'];
+		if ( $stored > 0 ) {
+			$post = get_post( $stored );
+			if ( $post && 'page' === $post->post_type && 'trash' !== $post->post_status ) {
+				return new \WP_REST_Response( [ 'id' => $stored, 'edit_url' => (string) get_edit_post_link( $stored, 'raw' ) ], 200 );
+			}
+		}
+		$id = wp_insert_post(
+			[
+				'post_title'   => __( 'Cookie Policy', 'augrafi-consent' ),
+				'post_content' => '[agc_cookie_declaration]',
+				'post_status'  => 'draft',
+				'post_type'    => 'page',
+			]
+		);
+		if ( is_wp_error( $id ) || (int) $id <= 0 ) {
+			return $this->error( 'agc_page_failed', __( 'The page could not be created.', 'augrafi-consent' ), 500 );
+		}
+		Settings::update( [ 'cookie_policy_page_id' => (int) $id ] );
+		return new \WP_REST_Response( [ 'id' => (int) $id, 'edit_url' => (string) get_edit_post_link( (int) $id, 'raw' ) ], 200 );
+	}
+
 	// Helpers ---------------------------------------------------------------------
 
 	private function me_data(): array {
-		return [
-			'agency'      => AgencyMode::is_agency_user( $this->user() ),
+		$agency = AgencyMode::is_agency_user( $this->user() );
+		$data   = [
+			'agency'      => $agency,
 			'agency_mode' => (bool) Settings::get()['agency_mode'],
 			'can_claim'   => AgencyMode::can_claim(),
 			'conflicts'   => ConflictDetector::active(),
 		];
+		if ( $agency ) {
+			// Only agency users manage the agency list, so only they get the account picker and the claim log.
+			$data['users']  = $this->admin_users();
+			$data['claims'] = $this->claims();
+		}
+		return $data;
+	}
+
+	/**
+	 * @return array[] Administrators, for the agency user picker.
+	 */
+	private function admin_users(): array {
+		$out = [];
+		foreach ( get_users( [ 'capability' => 'manage_options', 'fields' => [ 'ID', 'display_name', 'user_email' ] ] ) as $user ) {
+			$out[] = [
+				'id'    => (int) $user->ID,
+				'name'  => (string) $user->display_name,
+				'email' => (string) $user->user_email,
+			];
+		}
+		return $out;
+	}
+
+	/**
+	 * @return array[] Who claimed agency control and when.
+	 */
+	private function claims(): array {
+		$stored = get_option( AgencyMode::CLAIMS_OPTION, [] );
+		$out    = [];
+		foreach ( is_array( $stored ) ? $stored : [] as $claim ) {
+			if ( ! is_array( $claim ) || empty( $claim['user_id'] ) ) {
+				continue;
+			}
+			$id    = (int) $claim['user_id'];
+			$user  = get_userdata( $id );
+			$out[] = [
+				'user_id' => $id,
+				'name'    => $user ? (string) $user->display_name : sprintf( 'User #%d', $id ),
+				'time'    => (int) ( $claim['time'] ?? 0 ),
+			];
+		}
+		return $out;
 	}
 
 	private function settings_view(): array {

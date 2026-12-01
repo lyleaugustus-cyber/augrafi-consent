@@ -322,9 +322,68 @@ class AdminControllerTest extends TestCase {
 	}
 
 	public function test_me() {
-		$this->assertSame( [ 'agency' => true, 'agency_mode' => true, 'can_claim' => false, 'conflicts' => [ 'Cookiebot' ] ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
+		Functions\when( 'get_users' )->justReturn( [ (object) [ 'ID' => 1, 'display_name' => 'Ann Agency', 'user_email' => 'ann@example.test' ], (object) [ 'ID' => 2, 'display_name' => 'Cal Client', 'user_email' => 'cal@example.test' ] ] );
+		$data = $this->controller->me( $this->request( [], 'GET' ) )->get_data();
+		$this->assertTrue( $data['agency'] );
+		$this->assertSame( [ 'Cookiebot' ], $data['conflicts'] );
+		$this->assertSame( [ [ 'id' => 1, 'name' => 'Ann Agency', 'email' => 'ann@example.test' ], [ 'id' => 2, 'name' => 'Cal Client', 'email' => 'cal@example.test' ] ], $data['users'] );
+		$this->assertSame( [], $data['claims'] );
 		$this->user = 2;
 		$this->assertSame( [ 'agency' => false, 'agency_mode' => true, 'can_claim' => false, 'conflicts' => [ 'Cookiebot' ] ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
+	}
+
+	public function test_me_lists_claims_with_names_for_agency_users() {
+		Functions\when( 'get_users' )->justReturn( [] );
+		Functions\when( 'get_userdata' )->alias( static function ( $id ) { return 2 === $id ? (object) [ 'display_name' => 'Cal Client' ] : false; } );
+		$this->options['agc_agency_claims'] = [ [ 'user_id' => 2, 'time' => 1700000000 ], [ 'user_id' => 9, 'time' => 1700000100 ] ];
+		$claims = $this->controller->me( $this->request( [], 'GET' ) )->get_data()['claims'];
+		$this->assertSame( [ [ 'user_id' => 2, 'name' => 'Cal Client', 'time' => 1700000000 ], [ 'user_id' => 9, 'name' => 'User #9', 'time' => 1700000100 ] ], $claims );
+	}
+
+	public function test_cookie_policy_route_registered_with_manage_permission() {
+		AdminController::register_cookie_policy_route();
+		$this->assertArrayHasKey( '/pages/cookie-policy', $this->routes );
+		$this->assertSame( 'POST', $this->routes['/pages/cookie-policy'][0]['methods'] );
+		$this->assertSame( [ AdminController::class, 'can_manage' ], $this->routes['/pages/cookie-policy'][0]['permission_callback'] );
+	}
+
+	public function test_cookie_policy_page_created_as_draft_with_declaration_and_stored() {
+		$captured = null;
+		Functions\when( 'get_post' )->justReturn( null );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_insert_post' )->alias( static function ( $args ) use ( &$captured ) { $captured = $args; return 77; } );
+		Functions\when( 'get_edit_post_link' )->alias( static function ( $id ) { return 'https://example.test/wp-admin/post.php?post=' . $id . '&action=edit'; } );
+		$data = $this->controller->create_cookie_policy_page( $this->request() )->get_data();
+		$this->assertSame( 'draft', $captured['post_status'] );
+		$this->assertSame( 'page', $captured['post_type'] );
+		$this->assertSame( 'Cookie Policy', $captured['post_title'] );
+		$this->assertStringContainsString( '[agc_cookie_declaration]', $captured['post_content'] );
+		$this->assertSame( [ 'id' => 77, 'edit_url' => 'https://example.test/wp-admin/post.php?post=77&action=edit' ], $data );
+		$this->assertSame( 77, Settings::get()['cookie_policy_page_id'] );
+	}
+
+	public function test_cookie_policy_page_reuses_existing_page() {
+		$this->options['agc_settings']['cookie_policy_page_id'] = 55;
+		Functions\when( 'get_post' )->justReturn( (object) [ 'ID' => 55, 'post_type' => 'page', 'post_status' => 'publish' ] );
+		Functions\when( 'get_edit_post_link' )->alias( static function ( $id ) { return 'edit-' . $id; } );
+		Functions\expect( 'wp_insert_post' )->never();
+		$this->assertSame( [ 'id' => 55, 'edit_url' => 'edit-55' ], $this->controller->create_cookie_policy_page( $this->request() )->get_data() );
+	}
+
+	public function test_cookie_policy_page_recreated_when_stored_page_is_trashed() {
+		$this->options['agc_settings']['cookie_policy_page_id'] = 55;
+		Functions\when( 'get_post' )->justReturn( (object) [ 'ID' => 55, 'post_type' => 'page', 'post_status' => 'trash' ] );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_insert_post' )->justReturn( 78 );
+		Functions\when( 'get_edit_post_link' )->justReturn( 'e' );
+		$this->assertSame( 78, $this->controller->create_cookie_policy_page( $this->request() )->get_data()['id'] );
+	}
+
+	public function test_cookie_policy_page_insert_failure_is_an_error() {
+		Functions\when( 'get_post' )->justReturn( null );
+		Functions\when( 'wp_insert_post' )->justReturn( 0 );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		$this->assertSame( 500, $this->status( $this->controller->create_cookie_policy_page( $this->request() ) ) );
 	}
 
 	public function test_claim_only_when_no_agency_admin_left() {
@@ -335,6 +394,8 @@ class AdminControllerTest extends TestCase {
 		$this->assertSame( [ 1 ], Settings::get()['agency_users'] );
 
 		$this->admins = [ 2 ]; // User 1 is gone.
+		Functions\when( 'get_users' )->justReturn( [] );
+		Functions\when( 'get_userdata' )->justReturn( (object) [ 'display_name' => 'Cal Client' ] );
 		$response     = $this->controller->claim( $this->request() );
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertContains( 2, Settings::get()['agency_users'] );
