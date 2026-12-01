@@ -1,0 +1,55 @@
+# Build rulings and deferred items (2026-11-30 plan)
+
+## Rulings
+- | T1 / T3 | composer dev deps | T3 needs roots/wordpress-no-content (HTML API) not in T1 list. Ruling: T3 adds it — plan text in T3 says so — low cost. |
+- | T4 / T14 | Exclusions::should_rewrite + scan token | T14 file list omits Exclusions.php. Ruling: T14 may modify Exclusions.php — needed by its own test — none. |
+- | T10 / T12 | index.ts calls logConsent | Ruling: T10 calls an injectable `onLogged` no-op (or skips logging); T12 creates logger.ts and wires it into index.ts — keeps T10 testable — trivial rework if wrong. |
+- | T13 / T14 / T16 / T17 | AdminController endpoints | Ruling: each task registers only its own endpoints in AdminController; T13 builds the controller skeleton — none. |
+- | T16 | Divi 5 option names unknown offline | Ruling: implement from Divi 5 public source if reachable, else constants marked TODO-verify with theme.json fallback tested; E2E skipped without DIVI5_ZIP — Divi match could be wrong until verified on a real site. |
+- | T18 | Playground CLI needs network to fetch WP | Ruling: if Playground cannot download WP through proxy, report E2E as blocked rather than faking — E2E unverified. |
+- Ruling: embeds (maps, calendly, video, social) categorised marketing — they set third-party tracking cookies; conservative = compliant — clients see them under Marketing, reclassifiable via Advanced.
+- Task 3: review e33dca1 — Important: comment/quote tokenisation fails open; JS MIME list incomplete. Ruling: add lazy data-src/data-lazy-src iframes, tracker preload links, WP 6.3 Tag Processor check to round 1 — spec goal 2 (no embed before consent) + min WP 6.3 constraint — costs one extra fix round if wrong.
+- Carry to Task 4: Ruling — our ob_start must run AFTER (i.e. be the inner buffer relative to) or otherwise see original tags before WP Rocket (type=rocketlazyloadscript data-rocket-src) / LiteSpeed (type=litespeed/javascript) rename scripts; or the rewriter must recognise those renamed forms. Task 4 implementer to handle: recognise renamed types + data-rocket-src in Rewriter and test.
+- Task 4: review 3492b07 — Important: lazy types stored in data-agc-type (approved script restores inert); Divi 5 signals unconfirmed. Ruling (Divi): cannot verify offline; keep list + filter agc_divi_builder_vars + edit_posts & et_fb*/et_pb_* param heuristic; verify on real Divi 5 site (Task 16/18 E2E with DIVI5_ZIP) — risk: builder rewritten on real Divi 5 until verified. Fix round 1 sent.
+- Ruling: build script scripts/build.mjs replaces esbuild.config.mjs; vitest.config.mts — equivalent, avoids warning.
+- Task 7: review e900f85 — Important: guard pauses after insertion (fetch already started in real browsers). Ruling: intercept DOM insertion APIs pre-insertion + observer fallback replacing innerHTML iframes; startGuard returns {stop()} (plan said MutationObserver) — matches what consent tools do; costs prototype patching risk. Fix round 1 sent.
+- Ruling: custom_css url() allowed — agency-only field (Task 13), agency's own choice — external font/image request possible if agency adds one.
+- Task 10: implemented 0a20a13 (gz size 8346 B). Ruling: modal lists all non-hidden library services -> Task 17 wizard must save services_hidden = all library ids NOT ticked (undetected ones hidden), so the modal only lists the site's real tools — costs: a tool added later stays hidden from the modal until re-scan, but is still blocked (safe).
+- Ruling: credit link URL https://augrafi.com/ (assumed; confirm with user at the end). Placeholder button default text "Allow and load" kept (editable).
+- Ruling: hidden services = permanently blocked (one-off load only) — matches spec 7.2 "stays blocked"; with the Task 17 undetected-hidden ruling, a newly added tool stays blocked until re-scan (Dashboard should prompt re-scan) — safe failure mode.
+- Ruling: log method filter allows 5 incl. gpc (spec 7.6 lists it; 7.1 says GPC alone isn't logged) — harmless.
+- Ruling: invalid path logged as '/' (keeps proof) accepted; rate limit before validation accepted.
+- Task 15: dispatched (base b0ec1ab). Ruling: admin built with esbuild + wp.* globals, native inputs, no @wordpress/scripts or @wordpress/components — smaller, testable; costs less polished controls (e.g. no fancy colour picker).
+- Ruling: assets/src/divi/preferences-link/* not created — server-rendered module per controller decision.
+- Ruling: wizard scan failure leaves services_hidden unchanged (accepted, safe); uninstall single-site only (multisite non-goal).
+- Task 18: dispatched (base f1b8771). Rulings: E2E fallback to local WP core + php -S + SQLite/MariaDB if Playground blocked; tracker hosts stubbed via page.route; own page-cache mu-plugin if WP Super Cache unreachable; AGC_UPDATE_URL default '' => updater inert; Assets json failure -> skip bundle.
+- Ruling (correcting my earlier Task 3 ruling): <link rel=preconnect> to a tracker host opens a TCP/TLS connection (exposes visitor IP) — must be removed too; dns-prefetch to non-necessary service hosts removed as well (low risk but trivial). Fix in Rewriter + wp_resource_hints filter — costs: slightly slower first load after consent.
+- Ruling (revises T10 + T17 rulings): hidden services stay in agcConfig.services with hidden:true; UI lists only non-hidden; accept_all and category toggles cascade to hidden services of that category; reject_all turns them off. So hidden = "not listed individually", not "never allowed" — costs: a slightly larger cookie; a hidden tool follows its category's choice.
+- Ruling: advanced mode leaves ga4/gtm/google-ads out of guard patterns (consistent with advanced = Google loads denied); early guard at wp_head prio 2 — costs: a GTM tag printed before prio 2 by another plugin isn't covered (basic mode still blocks it server-side).
+- FINAL: fix wave re-review Approved (Ready to merge: Yes). Parked — Ruling: manually switching on every visible service doesn't cascade to hidden ones (category/Accept all does) — UX follow-up, safe direction.
+
+## Deferred minor findings
+- Task 2: minor (deferred): hs-banner blocked as marketing; mailchimp mc-validate.js not covered; google.com/maps/d/embed not matched; UA-/__gtagTracker inline not matched; empty library on bad JSON fails open silently; custom rule pattern trim/min-length (Settings, Task 13); custom-<n> positional ids re-key on delete (UI note, Task 17); inline markers untested for most services.
+- Task 2: minor (deferred): AW- pattern requires id first in query (gtag/js?l=..&id=AW- falls to ga4).
+- Task 3: minor (deferred): img srcset / picture source / object data / iframe srcdoc not blocked; malformed-HTML test asserts only is_string.
+- Task 3: minor (deferred): bogus comments <!x..> and end-tag attrs </div title="<!--"> still swallow following tracker; src vs data-src different trackers -> src wins (should prefer lazy); preload imagesrcset unchecked; iframe/img pass superlinear (0.32s @150 iframes); plaintext/template scripts rewritten (harmless).
+- Task 4: minor (deferred): ob chunked flush passes chunks w/o <html unrewritten; is_robots/is_embed/trackback/cron not excluded (guarded by content-type); disable_for_admins output varies by user (cache risk if cache stores admin pages).
+- Task 4: minor (deferred): non-module data-rocket-type left on blocked element (inert); listener failure swallowed silently.
+- Task 5: minor (deferred): has() reads hidden list from global Settings not lib; agc_has_consent untested; necessary short-circuit after cache build; expiry boundary + string v tests missing.
+- Task 6: minor (deferred): applyChoice with gpc carries over non-hand marketing from prev (read path masks it); "0" string truthy vs PHP empty; no 4096-byte guard; stray type re-export in test; float v/t + Secure untested.
+- Task 7: minor (deferred): inline deferral only for immediate next sibling; multi-external order test missing.
+- Task 7: minor (deferred, FLAG FOR FINAL REVIEW — likely must-fix): observer fallback re-pauses activate()-inserted scripts when guard allowed() stale -> double execution; global bypass held during native replaceChild lets trackers injected synchronously by an activated inline script escape. Fix: per-node WeakSet instead of global bypass.
+- Task 8: minor (deferred): no test that advanced-mode inline gtag config untouched (fixture likely covers).
+- Task 9: minor (deferred): clamp_int non-numeric -> min not default; @import w/o semicolon drops rest; font_family nested quotes break banner CSS; import merges over current style; presets() no file-exists check; test gaps.
+- Task 10: minor (deferred, FLAG): Assets wp_json_encode false -> "window.agcConfig=;" breaks banner (guard ?: '{}'); focus to body when floating button off; switch off-track 3:1 contrast not guaranteed; placeholder default text "Allow and load" vs brief "Load content".
+- Task 11: minor (deferred): purge uses 30-day months (deletes ~15 days early at 36m) — use calendar months; substr may split UTF-8 path; insert doesn't whitelist method; no hostile consent_id test; export OFFSET paging; cron only scheduled on activation (re-schedule on plugins_loaded).
+- Task 12: minor (deferred): rate limit non-atomic; 30/hr per REMOTE_ADDR may drop log rows behind shared NAT (consider higher limit); no Retry-After; transient-per-IP bloat; window-reset untested.
+- Task 13: minor (deferred, FLAG): AdminController passes raw agency_users to Settings::update (absint turns '-5' into 5 -> wrong grant) — write back validated $ids; last-agency check should require an id with manage_options; services list shows client admins default category not effective one (confirm); page unbounded/from>to; php://output fopen unchecked.
+- Task 14: minor (deferred): token travels on cross-host redirects; concurrent scans clobber token; http_fetch args untested.
+- Task 15: minor (deferred): modal close blanks preview; MenuTest doesn't cover register/enqueue gating.
+- Task 15: minor (deferred): retry() after css-only failure reloads style and discards unsaved edits; concatenated __() help text.
+- Task 16: minor (deferred): ROLE_WORDS loose matching ("Primary Text" -> primary).
+- Task 16: minor (deferred): no positive-path Divi module test (needs DIVI5_ZIP E2E); derived primary from link double-counted; fallback alignment labels untranslated.
+- Task 17: minor (deferred): Dashboard 30-day window in UTC; TDD RED not shown for uninstall/modal/api; no admin UI browser run (E2E task).
+- Task 18: minor (deferred): Assets builds config twice per request; agc_config_error no listener; agency.spec hard-codes user id 2; fixed 400ms waits; StringRegistry registers on every init.
+- Task 18: minor (deferred): ResourceHints rebuilds settings/library per call; confirm Rewriter hint path honours advanced-mode Google exemption; default PucFactory path untested.
