@@ -2,6 +2,7 @@
 namespace Augrafi\Consent\Frontend;
 
 use Augrafi\Consent\Blocker\Exclusions;
+use Augrafi\Consent\Blocker\Rewriter;
 use Augrafi\Consent\I18n\StringRegistry;
 use Augrafi\Consent\Services\ServiceLibrary;
 use Augrafi\Consent\Settings\Settings;
@@ -97,7 +98,9 @@ class Assets {
 		$patterns = [];
 		foreach ( $library->all() as $service ) {
 			$category = $library->effective_category( $service->id );
-			if ( 'necessary' !== $category ) {
+			// Advanced Consent Mode lets the Google tags load in denied state, so the browser guard must not pause them either.
+			$loads_anyway = 'advanced' === $settings['consent_mode'] && in_array( $service->id, Rewriter::ADVANCED_MODE_SERVICES, true );
+			if ( 'necessary' !== $category && ! $loads_anyway ) {
 				$patterns[ $service->id ] = $service->src_patterns;
 			}
 			$services[] = [

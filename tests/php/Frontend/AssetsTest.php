@@ -50,6 +50,19 @@ class AssetsTest extends TestCase {
 		$this->assertSame( array_values( $cfg['services'] ), $cfg['services'] );
 	}
 
+	public function test_advanced_consent_mode_leaves_google_tags_out_of_the_guard_patterns() {
+		$this->options['agc_settings']['consent_mode'] = 'advanced';
+		$cfg = Assets::config();
+		foreach ( [ 'ga4', 'gtm', 'google-ads' ] as $id ) {
+			$this->assertArrayNotHasKey( $id, $cfg['patterns'], $id );
+		}
+		$this->assertArrayHasKey( 'meta-pixel', $cfg['patterns'] );
+		$this->assertContains( 'ga4', array_column( $cfg['services'], 'id' ), 'still consentable' );
+
+		$this->options['agc_settings']['consent_mode'] = 'basic';
+		$this->assertArrayHasKey( 'ga4', Assets::config()['patterns'] );
+	}
+
 	public function test_necessary_services_are_listed_but_have_no_patterns() {
 		$this->options['agc_settings']['services_necessary'] = [ 'ga4' => 'Needed for the shop' ];
 		$cfg = Assets::config();

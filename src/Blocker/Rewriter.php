@@ -74,7 +74,7 @@ class Rewriter {
 	private $library;
 
 	/** Services Google Consent Mode "advanced" lets load straight away, in denied state. */
-	private const ADVANCED_MODE_SERVICES = [ 'ga4', 'gtm', 'google-ads' ];
+	public const ADVANCED_MODE_SERVICES = [ 'ga4', 'gtm', 'google-ads' ];
 
 	/** @var string 'basic' or 'advanced'. In advanced mode the Google tags above are not blocked. */
 	private $consent_mode;

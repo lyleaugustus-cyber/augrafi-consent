@@ -55,3 +55,14 @@ test('the Google Consent Mode default is denied and printed before any Google ta
 	expect(html.slice(defaultAt, defaultAt + 400)).toContain('"analytics_storage":"denied"');
 	await v.context.close();
 });
+
+test('an anonymous visitor cannot switch blocking off with Divi builder parameters', async ({ browser }) => {
+	for (const query of ['et_fb=1', 'et_bfb=1', 'et_pb_preview=true', 'et_block_layout_preview=1', 'et_pb_custom=1']) {
+		const v = await newVisitor(browser);
+		await openSite(v, `/?${query}`);
+		await expect(v.page.locator('.agc-banner'), query).toBeVisible();
+		await expect(v.page.locator('script[type="text/plain"][data-agc-service="ga4"]').first(), query).toBeAttached();
+		expect(v.requests, `${query}: no tracker request`).toEqual([]);
+		await v.context.close();
+	}
+});
