@@ -77,13 +77,11 @@ class Menu {
 		wp_enqueue_script( self::HANDLE, $base . 'admin.js', [ 'wp-element', 'wp-api-fetch', 'wp-i18n' ], AGC_VERSION, true );
 		wp_set_script_translations( self::HANDLE, 'augrafi-consent' );
 
-		// wp-api-fetch already carries the REST nonce middleware on admin pages; only the extras are passed here.
+		// wp-api-fetch already carries the REST nonce middleware on admin pages; only the page name, preview stylesheet and logo are passed here.
 		$style = \Augrafi\Consent\Style\StyleSettings::get();
 		$logo  = $style['logo_id'] ? wp_get_attachment_image_url( (int) $style['logo_id'], 'full' ) : '';
 		$data  = [
 			'page'           => self::$hooks[ $hook ],
-			'restRoot'       => esc_url_raw( rest_url() ),
-			'nonce'          => wp_create_nonce( 'wp_rest' ),
 			'frontendCssUrl' => $base . 'frontend.css?ver=' . AGC_VERSION,
 			'logoUrl'        => $logo ? (string) $logo : '',
 		];

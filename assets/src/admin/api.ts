@@ -35,15 +35,26 @@ export const importStyle = (json: string): Promise<Style> => apiFetch<Style>({ p
 
 let cssPromise: Promise<string> | null = null;
 
-/** Text of the built front-end stylesheet, for the preview's shadow root. Empty if it cannot be fetched. */
+/** Text of the built front-end stylesheet, for the preview's shadow root. Rejects (and retries next call) if it cannot be fetched. */
 export function loadFrontendCss(): Promise<string> {
 	if (!cssPromise) {
 		const url = window.agcAdmin?.frontendCssUrl;
-		cssPromise = url
-			? fetch(url)
-					.then((r) => (r.ok ? r.text() : ''))
-					.catch(() => '')
-			: Promise.resolve('');
+		cssPromise = (url ? fetch(url) : Promise.reject(new Error('no stylesheet url')))
+			.then((r) => {
+				if (!r.ok) {
+					throw new Error('stylesheet request failed');
+				}
+				return r.text();
+			})
+			.catch((e) => {
+				cssPromise = null;
+				throw e;
+			});
 	}
 	return cssPromise;
+}
+
+/** Forget the cached stylesheet (used by tests). */
+export function resetFrontendCss(): void {
+	cssPromise = null;
 }

@@ -22,8 +22,6 @@ declare module '@wordpress/i18n' {
 interface Window {
 	agcAdmin?: {
 		page: string;
-		restRoot: string;
-		nonce: string;
 		frontendCssUrl: string;
 		logoUrl: string;
 	};

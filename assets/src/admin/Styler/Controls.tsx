@@ -9,7 +9,7 @@ function expand(hex: string): string {
 }
 
 /** Colour picker plus a hex text field, both labelled with `label`. */
-export function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
+export function ColorField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (hex: string) => void }) {
 	const [text, setText] = useState(value);
 	useEffect(() => setText(value), [value]);
 	const commit = (next: string): void => {
@@ -20,26 +20,42 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
 	};
 	return (
 		<div className="agc-field agc-field--color">
-			<label htmlFor={'agc-' + label}>{label}</label>
+			<label htmlFor={id}>{label}</label>
 			<input type="color" aria-label={label + ' (picker)'} value={HEX.test(value) ? value : '#000000'} onChange={(e) => commit(e.target.value)} />
-			<input id={'agc-' + label} type="text" className="small-text" value={text} spellCheck={false} maxLength={7} onChange={(e) => commit(e.target.value)} />
+			<input id={id} type="text" className="small-text" value={text} spellCheck={false} maxLength={7} onChange={(e) => commit(e.target.value)} />
 		</div>
 	);
 }
 
-/** Range slider with a number box; both stay in step. */
-export function RangeField({ label, value, min, max, step = 1, unit = '', onChange }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (n: number) => void }) {
-	const set = (raw: string): void => {
+/** Range slider with a number box. The box keeps what is typed and clamps on blur. */
+export function RangeField({ id, label, value, min, max, step = 1, unit = '', onChange }: { id: string; label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (n: number) => void }) {
+	const [text, setText] = useState(String(value));
+	useEffect(() => setText(String(value)), [value]);
+	const clamp = (n: number): number => Math.max(min, Math.min(max, n));
+	const slide = (raw: string): void => {
 		const n = parseFloat(raw);
 		if (!isNaN(n)) {
-			onChange(Math.max(min, Math.min(max, n)));
+			onChange(clamp(n));
 		}
+	};
+	const type = (raw: string): void => {
+		setText(raw);
+		const n = parseFloat(raw);
+		if (!isNaN(n) && n >= min && n <= max) {
+			onChange(n);
+		}
+	};
+	const settle = (): void => {
+		const n = parseFloat(text);
+		const next = isNaN(n) ? value : clamp(n);
+		setText(String(next));
+		onChange(next);
 	};
 	return (
 		<div className="agc-field agc-field--range">
-			<label htmlFor={'agc-' + label}>{label}</label>
-			<input id={'agc-' + label} type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(e.target.value)} />
-			<input type="number" aria-label={label + ' (number)'} className="small-text" min={min} max={max} step={step} value={value} onChange={(e) => set(e.target.value)} />
+			<label htmlFor={id}>{label}</label>
+			<input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => slide(e.target.value)} />
+			<input type="number" aria-label={label + ' (number)'} className="small-text" min={min} max={max} step={step} value={text} onChange={(e) => type(e.target.value)} onBlur={settle} />
 			{unit ? <span className="agc-unit">{unit}</span> : null}
 		</div>
 	);

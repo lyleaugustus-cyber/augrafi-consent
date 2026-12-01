@@ -3,6 +3,7 @@ import { createElement } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminApp } from '../../../assets/src/admin/App';
+import { resetFrontendCss } from '../../../assets/src/admin/api';
 import { DEFAULT_STYLE } from '../../../assets/src/admin/Styler/style';
 
 const fetchMock = apiFetch as unknown as ReturnType<typeof vi.fn>;
@@ -39,7 +40,8 @@ const shadow = (): ShadowRoot => (screen.getByTestId('agc-preview') as HTMLEleme
 const previewCss = (): string => Array.from(shadow().querySelectorAll('style')).map((s) => s.textContent).join('\n');
 
 beforeEach(() => {
-	(window as unknown as { agcAdmin: unknown }).agcAdmin = { page: 'style', restRoot: '/wp-json/', nonce: 'x', frontendCssUrl: 'http://example.test/frontend.css', logoUrl: '' };
+	resetFrontendCss();
+	(window as unknown as { agcAdmin: unknown }).agcAdmin = { page: 'style', frontendCssUrl: 'http://example.test/frontend.css', logoUrl: '' };
 	vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => FRONTEND_CSS })));
 	document.body.innerHTML = '';
 });
@@ -128,17 +130,49 @@ describe('preview', () => {
 		expect(document.querySelector('.agc-floating, .agc-modal, .agc-placeholder')).toBeNull();
 	});
 
-	it('never calls the log endpoint while previewing', async () => {
+	it('never logs, beacons or sets a cookie when a choice is clicked', async () => {
+		const beacon = vi.fn(() => true);
+		Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
 		await renderStyle();
 		await waitFor(() => expect(shadow().querySelector('.agc-banner')).toBeTruthy());
+		const fetchSpy = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+		fetchSpy.mockClear();
 		fireEvent.click(within(shadow() as unknown as HTMLElement).getByRole('button', { name: 'Accept all' }));
+		fireEvent.click(within(shadow() as unknown as HTMLElement).getByRole('button', { name: 'Reject all' }));
+		expect(fetchSpy).not.toHaveBeenCalled();
+		expect(beacon).not.toHaveBeenCalled();
 		expect(fetchMock.mock.calls.every(([r]) => !String(r.path).includes('consent'))).toBe(true);
 		expect(document.cookie).not.toContain('agc_consent');
+		// The only front-end request of the whole session was the stylesheet.
+		expect(fetchSpy.mock.calls.length).toBe(0);
+	});
+
+	it('does not steal focus from an admin control when a popup preview re-renders', async () => {
+		program();
+		fetchMock.mockImplementation(async (req: { path: string; method?: string }) => {
+			if (req.path === '/agc/v1/style' && (req.method || 'GET') === 'GET') return { ...DEFAULT_STYLE, layout: 'popup' };
+			if (req.path === '/agc/v1/me') return { agency: false, agency_mode: false, can_claim: false, conflicts: [] };
+			if (req.path === '/agc/v1/style/presets') return {};
+			return { texts: {} };
+		});
+		render(createElement(AdminApp, { page: 'style' }));
+		await screen.findByLabelText('Primary button background');
+		await waitFor(() => expect(shadow().querySelector('.agc-layout-popup')).toBeTruthy());
+		const input = screen.getByLabelText('Primary button background') as HTMLInputElement;
+		input.focus();
+		expect(document.activeElement).toBe(input);
+		fireEvent.change(input, { target: { value: '#aa0000' } });
+		await waitFor(() => expect(previewCss()).toContain('--agc-primary-bg:#aa0000'));
+		expect(document.activeElement).toBe(input);
+		// Focusing another admin control must not be pulled back into the popup either.
+		const other = screen.getByLabelText('Text') as HTMLInputElement;
+		other.focus();
+		expect(document.activeElement).toBe(other);
 	});
 
 	it('toggles a mobile width', async () => {
 		await renderStyle();
-		fireEvent.click(screen.getByRole('button', { name: 'Mobile' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mobile (approximate)' }));
 		expect((screen.getByTestId('agc-preview-frame') as HTMLElement).dataset.width).toBe('mobile');
 	});
 });
@@ -151,5 +185,44 @@ describe('import and export', () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Import' }));
 		});
 		await waitFor(() => expect((screen.getByRole('radio', { name: 'Popup' }) as HTMLInputElement).checked).toBe(true));
+	});
+});
+
+describe('loading failures', () => {
+	it('shows an alert with retry when the saved style cannot load, and recovers', async () => {
+		program();
+		let fail = true;
+		const ok = fetchMock.getMockImplementation()!;
+		fetchMock.mockImplementation(async (req: { path: string; method?: string }) => {
+			if (fail && req.path === '/agc/v1/style' && (req.method || 'GET') === 'GET') throw new Error('boom');
+			return (ok as (r: unknown) => unknown)(req);
+		});
+		render(createElement(AdminApp, { page: 'style' }));
+		const alert = await screen.findByRole('alert');
+		expect(alert.textContent).toContain('Could not load your saved style');
+		expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
+		fail = false;
+		fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+		await waitFor(() => expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(false));
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
+	it('tells the user when the preview stylesheet cannot be fetched', async () => {
+		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, text: async () => '' })));
+		await renderStyle();
+		const alert = await screen.findByRole('alert');
+		expect(alert.textContent).toContain('preview styles could not be loaded');
+	});
+});
+
+describe('number fields', () => {
+	it('keeps what is typed and clamps on blur', async () => {
+		await renderStyle();
+		const box = screen.getByLabelText('Font size (number)') as HTMLInputElement;
+		fireEvent.change(box, { target: { value: '99' } });
+		expect(box.value).toBe('99');
+		fireEvent.blur(box);
+		expect(box.value).toBe('20');
+		expect(previewCss()).toContain('--agc-font-size:20px');
 	});
 });

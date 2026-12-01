@@ -117,7 +117,7 @@ export function Preview({ style, frontendCss, texts = {}, logoUrl = '' }: Props)
 				<div className="agc-preview__tools">
 					{(['desktop', 'mobile'] as Width[]).map((w) => (
 						<button key={w} type="button" aria-pressed={width === w} className={'button' + (width === w ? ' button-primary' : '')} onClick={() => setWidth(w)}>
-							{w === 'desktop' ? __('Desktop', 'augrafi-consent') : __('Mobile', 'augrafi-consent')}
+							{w === 'desktop' ? __('Desktop', 'augrafi-consent') : __('Mobile (approximate)', 'augrafi-consent')}
 						</button>
 					))}
 					<button type="button" className="button" onClick={() => setRun(run + 1)}>
@@ -128,7 +128,7 @@ export function Preview({ style, frontendCss, texts = {}, logoUrl = '' }: Props)
 			<div className="agc-preview__frame" data-testid="agc-preview-frame" data-width={width}>
 				<div ref={host} data-testid="agc-preview" />
 			</div>
-			<p className="description">{__('The preview is interactive but nothing you click is saved or logged.', 'augrafi-consent')}</p>
+			<p className="description">{__('Mobile only narrows the frame; the phone-specific CSS rules follow your real screen width. ', 'augrafi-consent')}{__('The preview is interactive but nothing you click is saved or logged.', 'augrafi-consent')}</p>
 		</div>
 	);
 }

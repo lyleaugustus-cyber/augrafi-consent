@@ -54,6 +54,8 @@ export function StylePanel({ me }: Props) {
 	const [presets, setPresets] = useState<Record<string, Preset>>({});
 	const [texts, setTexts] = useState<Record<string, string>>({});
 	const [css, setCss] = useState('');
+	const [loadError, setLoadError] = useState('');
+	const [cssError, setCssError] = useState('');
 	const [logoUrl, setLogoUrl] = useState(window.agcAdmin?.logoUrl || '');
 	const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 	const [saving, setSaving] = useState(false);
@@ -61,21 +63,26 @@ export function StylePanel({ me }: Props) {
 	const [importText, setImportText] = useState('');
 	const customCss = canEditCustomCss(me);
 
-	useEffect(() => {
-		getStyle().then((s) => {
-			setStyle({ ...DEFAULT_STYLE, ...s, colors: { ...DEFAULT_STYLE.colors, ...s.colors } });
-			setLoaded(true);
-		});
+	const load = (): void => {
+		setLoadError('');
+		getStyle().then(
+			(s) => {
+				setStyle({ ...DEFAULT_STYLE, ...s, colors: { ...DEFAULT_STYLE.colors, ...s.colors } });
+				setLoaded(true);
+			},
+			() => setLoadError(__('Could not load your saved style.', 'augrafi-consent'))
+		);
 		getPresets().then(setPresets, () => {});
 		getSettings().then((s) => s.texts && setTexts(s.texts), () => {});
-		loadFrontendCss().then(setCss);
-	}, []);
+		loadFrontendCss().then(setCss, () => setCssError(__('The preview styles could not be loaded, so the preview will look unstyled.', 'augrafi-consent')));
+	};
+	useEffect(load, []);
 
 	const patch = (p: Partial<Style>): void => {
 		setStyle((s) => ({ ...s, ...p }));
 		setStatus(null);
 	};
-	const setColor = (key: keyof StyleColors) => (hex: string): void => patch({ colors: { ...style.colors, [key]: hex } });
+	const setColor = (key: keyof StyleColors) => (hex: string): void => { setStyle((s) => ({ ...s, colors: { ...s.colors, [key]: hex } })); setStatus(null); };
 
 	const applyPreset = (preset: Preset): void => {
 		// A preset restyles; the site's own logo and custom CSS stay.
@@ -134,30 +141,45 @@ export function StylePanel({ me }: Props) {
 	const hasMedia = !!window.wp?.media;
 	const c = style.colors;
 
+	const retry = (): void => {
+		setCssError('');
+		load();
+	};
+
 	return (
 		<div className="agc-styler">
+			{loadError || cssError ? (
+				<div className="notice notice-error inline agc-load-error" role="alert">
+					<p>{loadError || cssError}</p>
+					<p>
+						<button type="button" className="button" onClick={retry}>
+							{__('Try again', 'augrafi-consent')}
+						</button>
+					</p>
+				</div>
+			) : null}
 			<div className="agc-styler__controls">
 				<Group title={__('Layout', 'augrafi-consent')}>
 					<RadioGroup legend={__('Position', 'augrafi-consent')} name="layout" value={style.layout} options={LAYOUT_LABELS} onChange={(layout) => patch({ layout })} />
-					<RangeField label={__('Box width', 'augrafi-consent')} unit="px" min={280} max={600} value={style.box_width} onChange={(box_width) => patch({ box_width })} />
+					<RangeField id="agc-range-box-width" label={__('Box width', 'augrafi-consent')} unit="px" min={280} max={600} value={style.box_width} onChange={(box_width) => patch({ box_width })} />
 				</Group>
 
 				<Group title={__('Colours', 'augrafi-consent')}>
-					<ColorField label={__('Background', 'augrafi-consent')} value={c.bg} onChange={setColor('bg')} />
-					<ColorField label={__('Text', 'augrafi-consent')} value={c.text} onChange={setColor('text')} />
+					<ColorField id="agc-color-bg" label={__('Background', 'augrafi-consent')} value={c.bg} onChange={setColor('bg')} />
+					<ColorField id="agc-color-text" label={__('Text', 'augrafi-consent')} value={c.text} onChange={setColor('text')} />
 					<Contrast pair="text/bg" colors={c} />
-					<ColorField label={__('Link', 'augrafi-consent')} value={c.link} onChange={setColor('link')} />
+					<ColorField id="agc-color-link" label={__('Link', 'augrafi-consent')} value={c.link} onChange={setColor('link')} />
 					<Contrast pair="link/bg" colors={c} />
-					<ColorField label={__('Primary button background', 'augrafi-consent')} value={c.primary_bg} onChange={setColor('primary_bg')} />
-					<ColorField label={__('Primary button text', 'augrafi-consent')} value={c.primary_text} onChange={setColor('primary_text')} />
+					<ColorField id="agc-color-primary-bg" label={__('Primary button background', 'augrafi-consent')} value={c.primary_bg} onChange={setColor('primary_bg')} />
+					<ColorField id="agc-color-primary-text" label={__('Primary button text', 'augrafi-consent')} value={c.primary_text} onChange={setColor('primary_text')} />
 					<Contrast pair="primary_text/primary_bg" colors={c} />
-					<ColorField label={__('Secondary button background', 'augrafi-consent')} value={c.secondary_bg} onChange={setColor('secondary_bg')} />
-					<ColorField label={__('Secondary button text', 'augrafi-consent')} value={c.secondary_text} onChange={setColor('secondary_text')} />
+					<ColorField id="agc-color-secondary-bg" label={__('Secondary button background', 'augrafi-consent')} value={c.secondary_bg} onChange={setColor('secondary_bg')} />
+					<ColorField id="agc-color-secondary-text" label={__('Secondary button text', 'augrafi-consent')} value={c.secondary_text} onChange={setColor('secondary_text')} />
 					<Contrast pair="secondary_text/secondary_bg" colors={c} />
-					<ColorField label={__('Secondary button border', 'augrafi-consent')} value={c.secondary_border} onChange={setColor('secondary_border')} />
-					<ColorField label={__('Switch when on', 'augrafi-consent')} value={c.toggle_on} onChange={setColor('toggle_on')} />
-					<ColorField label={__('Overlay', 'augrafi-consent')} value={c.overlay} onChange={setColor('overlay')} />
-					<RangeField label={__('Overlay opacity', 'augrafi-consent')} min={0} max={0.9} step={0.05} value={style.overlay_opacity} onChange={(overlay_opacity) => patch({ overlay_opacity })} />
+					<ColorField id="agc-color-secondary-border" label={__('Secondary button border', 'augrafi-consent')} value={c.secondary_border} onChange={setColor('secondary_border')} />
+					<ColorField id="agc-color-toggle-on" label={__('Switch when on', 'augrafi-consent')} value={c.toggle_on} onChange={setColor('toggle_on')} />
+					<ColorField id="agc-color-overlay" label={__('Overlay', 'augrafi-consent')} value={c.overlay} onChange={setColor('overlay')} />
+					<RangeField id="agc-range-overlay-opacity" label={__('Overlay opacity', 'augrafi-consent')} min={0} max={0.9} step={0.05} value={style.overlay_opacity} onChange={(overlay_opacity) => patch({ overlay_opacity })} />
 				</Group>
 
 				<Group title={__('Typography', 'augrafi-consent')}>
@@ -172,14 +194,14 @@ export function StylePanel({ me }: Props) {
 							))}
 						</select>
 					</div>
-					<RangeField label={__('Font size', 'augrafi-consent')} unit="px" min={12} max={20} value={style.font_size} onChange={(font_size) => patch({ font_size })} />
+					<RangeField id="agc-range-font-size" label={__('Font size', 'augrafi-consent')} unit="px" min={12} max={20} value={style.font_size} onChange={(font_size) => patch({ font_size })} />
 				</Group>
 
 				<Group title={__('Shape', 'augrafi-consent')}>
-					<RangeField label={__('Banner corner radius', 'augrafi-consent')} unit="px" min={0} max={32} value={style.radius_banner} onChange={(radius_banner) => patch({ radius_banner })} />
-					<RangeField label={__('Button corner radius', 'augrafi-consent')} unit="px" min={0} max={32} value={style.radius_button} onChange={(radius_button) => patch({ radius_button })} />
-					<RangeField label={__('Border width', 'augrafi-consent')} unit="px" min={0} max={4} value={style.border_width} onChange={(border_width) => patch({ border_width })} />
-					<RangeField label={__('Shadow', 'augrafi-consent')} min={0} max={3} value={style.shadow} onChange={(shadow) => patch({ shadow })} />
+					<RangeField id="agc-range-radius-banner" label={__('Banner corner radius', 'augrafi-consent')} unit="px" min={0} max={32} value={style.radius_banner} onChange={(radius_banner) => patch({ radius_banner })} />
+					<RangeField id="agc-range-radius-button" label={__('Button corner radius', 'augrafi-consent')} unit="px" min={0} max={32} value={style.radius_button} onChange={(radius_button) => patch({ radius_button })} />
+					<RangeField id="agc-range-border-width" label={__('Border width', 'augrafi-consent')} unit="px" min={0} max={4} value={style.border_width} onChange={(border_width) => patch({ border_width })} />
+					<RangeField id="agc-range-shadow" label={__('Shadow', 'augrafi-consent')} min={0} max={3} value={style.shadow} onChange={(shadow) => patch({ shadow })} />
 				</Group>
 
 				<Group title={__('Buttons', 'augrafi-consent')}>
@@ -228,7 +250,7 @@ export function StylePanel({ me }: Props) {
 							) : null}
 						</p>
 					) : null}
-					<RangeField label={__('Logo size', 'augrafi-consent')} unit="px" min={16} max={96} value={style.logo_size} onChange={(logo_size) => patch({ logo_size })} />
+					<RangeField id="agc-range-logo-size" label={__('Logo size', 'augrafi-consent')} unit="px" min={16} max={96} value={style.logo_size} onChange={(logo_size) => patch({ logo_size })} />
 				</Group>
 
 				<Group title={__('Floating button', 'augrafi-consent')}>
