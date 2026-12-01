@@ -13,5 +13,9 @@ class Plugin {
 		add_action( 'template_redirect', [ Blocker\OutputBuffer::class, 'start' ], 0 );
 		// Priority 1: the denied-by-default signal must come before any Google tag in <head>.
 		add_action( 'wp_head', [ ConsentMode\ConsentMode::class, 'print_head_script' ], 1 );
+		// Priority 1: our deferred bundle is queued first. Config and CSS variables print at wp_head 2, before scripts (9) and styles (8).
+		add_action( 'wp_enqueue_scripts', [ Frontend\Assets::class, 'enqueue' ], 1 );
+		add_action( 'wp_head', [ Frontend\Assets::class, 'print_head' ], 2 );
+		add_filter( 'script_loader_tag', [ Frontend\Assets::class, 'mark_script_tag' ], 10, 2 );
 	}
 }
