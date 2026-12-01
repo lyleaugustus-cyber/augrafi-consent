@@ -1,6 +1,6 @@
 import { createElement, useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { canEditCustomCss, exportStyle, getPresets, getSettings, getStyle, importStyle, loadFrontendCss, matchSite, saveStyle, type Me, type Preset } from '../api';
+import { canEditCustomCss, exportStyle, getPresets, getSettings, getStyle, importStyle, loadFrontendCss, matchSite, saveSettings, saveStyle, type Me, type Preset } from '../api';
 import { Preview } from '../Preview/Preview';
 import { CheckField, ColorField, Group, RadioGroup, RangeField } from './Controls';
 import { contrastWarnings } from './contrast';
@@ -44,6 +44,11 @@ function Contrast({ pair, colors }: { pair: string; colors: StyleColors }) {
 	);
 }
 
+interface Behaviour {
+	consent_months: number;
+	floating_button: boolean;
+}
+
 interface Props {
 	me: Me;
 }
@@ -53,6 +58,9 @@ export function StylePanel({ me }: Props) {
 	const [loaded, setLoaded] = useState(false);
 	const [presets, setPresets] = useState<Record<string, Preset>>({});
 	const [texts, setTexts] = useState<Record<string, string>>({});
+	// Behaviour lives in the settings, not the style; it is saved with the same button.
+	const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
+	const [savedBehaviour, setSavedBehaviour] = useState<Behaviour | null>(null);
 	const [css, setCss] = useState('');
 	const [loadError, setLoadError] = useState('');
 	const [cssError, setCssError] = useState('');
@@ -73,7 +81,19 @@ export function StylePanel({ me }: Props) {
 			() => setLoadError(__('Could not load your saved style.', 'augrafi-consent'))
 		);
 		getPresets().then(setPresets, () => {});
-		getSettings().then((s) => s.texts && setTexts(s.texts), () => {});
+		getSettings().then(
+			(s) => {
+				if (s.texts) {
+					setTexts(s.texts);
+				}
+				if (typeof s.consent_months === 'number' && typeof s.floating_button === 'boolean') {
+					const b = { consent_months: s.consent_months, floating_button: s.floating_button };
+					setBehaviour(b);
+					setSavedBehaviour(b);
+				}
+			},
+			() => {}
+		);
 		loadFrontendCss().then(setCss, () => setCssError(__('The preview styles could not be loaded, so the preview will look unstyled.', 'augrafi-consent')));
 	};
 	useEffect(load, []);
@@ -120,6 +140,12 @@ export function StylePanel({ me }: Props) {
 		try {
 			const saved = await saveStyle(payload);
 			setStyle((s) => ({ ...s, ...saved, colors: { ...s.colors, ...saved.colors } }));
+			if (behaviour && savedBehaviour && (behaviour.consent_months !== savedBehaviour.consent_months || behaviour.floating_button !== savedBehaviour.floating_button)) {
+				const view = await saveSettings({ consent_months: behaviour.consent_months, floating_button: behaviour.floating_button });
+				const b = { consent_months: view.consent_months ?? behaviour.consent_months, floating_button: view.floating_button ?? behaviour.floating_button };
+				setBehaviour(b);
+				setSavedBehaviour(b);
+			}
 			setStatus({ kind: 'ok', text: __('Style saved.', 'augrafi-consent') });
 		} catch (e) {
 			setStatus({ kind: 'error', text: (e as { message?: string }).message || __('Could not save the style.', 'augrafi-consent') });
@@ -297,6 +323,33 @@ export function StylePanel({ me }: Props) {
 						onChange={(floating_position) => patch({ floating_position })}
 					/>
 				</Group>
+
+				{behaviour ? (
+					<Group title={__('Behaviour', 'augrafi-consent')}>
+						<RangeField
+							id="agc-range-consent-months"
+							label={__('Consent lasts for', 'augrafi-consent')}
+							unit={__('months', 'augrafi-consent')}
+							min={1}
+							max={12}
+							value={behaviour.consent_months}
+							onChange={(consent_months) => {
+								setBehaviour((b) => (b ? { ...b, consent_months } : b));
+								setStatus(null);
+							}}
+						/>
+						<p className="description">{__('After this time the banner asks again. Twelve months is the usual maximum.', 'augrafi-consent')}</p>
+						<CheckField
+							label={__('Show the floating cookie settings button after a choice', 'augrafi-consent')}
+							checked={behaviour.floating_button}
+							onChange={(floating_button) => {
+								setBehaviour((b) => (b ? { ...b, floating_button } : b));
+								setStatus(null);
+							}}
+						/>
+						<p className="description">{__('Visitors use it to change their mind. If you turn it off, link to the preferences from your footer or Cookie Policy page.', 'augrafi-consent')}</p>
+					</Group>
+				) : null}
 
 				<Group title={__('Presets', 'augrafi-consent')}>
 					<div className="agc-presets">

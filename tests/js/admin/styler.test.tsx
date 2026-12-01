@@ -24,7 +24,7 @@ function program(me: Record<string, unknown> = {}): void {
 		if (path === '/agc/v1/style' && method === 'GET') return { ...DEFAULT_STYLE };
 		if (path === '/agc/v1/style' && method === 'POST') return { ...DEFAULT_STYLE, ...(req.data as object) };
 		if (path === '/agc/v1/style/presets') return PRESETS;
-		if (path === '/agc/v1/settings') return { texts: { title: 'Cookies, please', message: 'Hello.' } };
+		if (path === '/agc/v1/settings') return { consent_months: 12, floating_button: true, texts: { title: 'Cookies, please', message: 'Hello.' } };
 		if (path === '/agc/v1/style/match-site') return MATCH;
 		if (path === '/agc/v1/style/export') return { json: '{"agc_style_version":1}' };
 		if (path === '/agc/v1/style/import') return { ...DEFAULT_STYLE, layout: 'popup' };
@@ -263,5 +263,36 @@ describe('match my site', () => {
 		fetchMock.mockImplementationOnce(async () => { throw new Error('boom'); });
 		fireEvent.click(screen.getByRole('button', { name: 'Match my site' }));
 		expect(await screen.findByText(/Couldn't find your site's colours/)).toBeTruthy();
+	});
+
+	describe('behaviour', () => {
+		const settingsPosts = () => fetchMock.mock.calls.filter(([r]) => r.path === '/agc/v1/settings' && r.method === 'POST');
+
+		it('shows how long consent lasts and whether the floating button appears', async () => {
+			await renderStyle();
+			const months = (await screen.findByLabelText('Consent lasts for')) as HTMLInputElement;
+			expect(months.value).toBe('12');
+			expect(months.min).toBe('1');
+			expect(months.max).toBe('12');
+			expect((screen.getByLabelText(/Show the floating cookie settings button/) as HTMLInputElement).checked).toBe(true);
+		});
+
+		it('saves changed values to /agc/v1/settings', async () => {
+			await renderStyle();
+			fireEvent.change(await screen.findByLabelText('Consent lasts for'), { target: { value: '6' } });
+			fireEvent.click(screen.getByLabelText(/Show the floating cookie settings button/));
+			fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+			await waitFor(() => expect(settingsPosts()).toHaveLength(1));
+			expect(settingsPosts()[0][0].data).toEqual({ consent_months: 6, floating_button: false });
+			await screen.findByText('Style saved.');
+		});
+
+		it('does not post settings when nothing in it changed', async () => {
+			await renderStyle();
+			await screen.findByLabelText('Consent lasts for');
+			fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+			await screen.findByText('Style saved.');
+			expect(settingsPosts()).toHaveLength(0);
+		});
 	});
 });

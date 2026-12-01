@@ -53,6 +53,8 @@ export interface SettingsView {
 	policy_version?: number;
 	consent_mode?: 'basic' | 'advanced';
 	disable_for_admins?: boolean;
+	consent_months?: number;
+	floating_button?: boolean;
 	credit_link?: boolean;
 	log_retention_months?: number;
 	delete_data_on_uninstall?: boolean;
