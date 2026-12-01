@@ -4,6 +4,7 @@
 # - core:    copied once from the roots/wordpress-no-content dev dependency
 # - database: SQLite (WordPress/sqlite-database-integration, pinned tag), so no MySQL server is needed
 # - plugin:  a --no-dev copy of this repo, as a customer would install it
+#            (or the release zip, when AGC_E2E_PLUGIN_ZIP points at one)
 # - state:   the database is rebuilt on every run so specs start from the same site
 #
 # Idempotent. Needs: php with pdo_sqlite, composer, node, git, and network access to github.com
@@ -63,19 +64,27 @@ mkdir -p "$WP/wp-content/mu-plugins"
 cp -a "$HERE/theme" "$WP/wp-content/themes/agc-e2e"
 cp -a "$HERE"/mu-plugins/*.php "$WP/wp-content/mu-plugins/"
 
-(cd "$ROOT" && npm run --silent build)
 PLUGIN="$WP/wp-content/plugins/augrafi-consent"
-mkdir -p "$PLUGIN"
-for item in augrafi-consent.php uninstall.php composer.json composer.lock src data assets/build; do
-	mkdir -p "$PLUGIN/$(dirname "$item")"
-	rm -rf "$PLUGIN/$item"
-	cp -a "$ROOT/$item" "$PLUGIN/$item"
-done
-# src/ is re-copied every run, so the autoloader is rebuilt every run too (a new class must be found).
-if [ ! -f "$PLUGIN/vendor/autoload.php" ] || [ "$ROOT/composer.lock" -nt "$PLUGIN/vendor/autoload.php" ]; then
-	(cd "$PLUGIN" && composer install --no-dev --no-interaction --quiet)
+if [ -n "${AGC_E2E_PLUGIN_ZIP:-}" ]; then
+	# Install the release zip exactly as a customer would: no rebuild, no composer.
+	[ -f "$AGC_E2E_PLUGIN_ZIP" ] || { echo "AGC_E2E_PLUGIN_ZIP not found: $AGC_E2E_PLUGIN_ZIP" >&2; exit 1; }
+	rm -rf "$PLUGIN"
+	unzip -q -o "$AGC_E2E_PLUGIN_ZIP" -d "$WP/wp-content/plugins/"
+	echo "Plugin installed from $AGC_E2E_PLUGIN_ZIP"
+else
+	(cd "$ROOT" && npm run --silent build)
+	mkdir -p "$PLUGIN"
+	for item in augrafi-consent.php uninstall.php composer.json composer.lock src data assets/build; do
+		mkdir -p "$PLUGIN/$(dirname "$item")"
+		rm -rf "$PLUGIN/$item"
+		cp -a "$ROOT/$item" "$PLUGIN/$item"
+	done
+	# src/ is re-copied every run, so the autoloader is rebuilt every run too (a new class must be found).
+	if [ ! -f "$PLUGIN/vendor/autoload.php" ] || [ "$ROOT/composer.lock" -nt "$PLUGIN/vendor/autoload.php" ]; then
+		(cd "$PLUGIN" && composer install --no-dev --no-interaction --quiet)
+	fi
+	(cd "$PLUGIN" && composer dump-autoload --no-dev --optimize --no-interaction --quiet)
 fi
-(cd "$PLUGIN" && composer dump-autoload --no-dev --optimize --no-interaction --quiet)
 
 # Optional: a licensed Divi 5 theme, for divi5.spec.ts.
 DIVI_ACTIVE=""
