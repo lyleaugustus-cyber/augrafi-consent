@@ -116,6 +116,7 @@ describe('modal', () => {
 		document.body.innerHTML = '';
 		openModal(makeCfg({ creditLink: true }), null, () => {});
 		expect(dialog().textContent).toContain('Consent by Augrafi');
+		expect(dialog().querySelector('a.agc-credit')?.getAttribute('href')).toBe('https://augrafi.co.za/');
 	});
 
 	it('opens only one modal at a time', () => {

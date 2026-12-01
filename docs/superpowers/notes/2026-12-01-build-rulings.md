@@ -15,7 +15,7 @@
 - Task 7: review e900f85 — Important: guard pauses after insertion (fetch already started in real browsers). Ruling: intercept DOM insertion APIs pre-insertion + observer fallback replacing innerHTML iframes; startGuard returns {stop()} (plan said MutationObserver) — matches what consent tools do; costs prototype patching risk. Fix round 1 sent.
 - Ruling: custom_css url() allowed — agency-only field (Task 13), agency's own choice — external font/image request possible if agency adds one.
 - Task 10: implemented 0a20a13 (gz size 8346 B). Ruling: modal lists all non-hidden library services -> Task 17 wizard must save services_hidden = all library ids NOT ticked (undetected ones hidden), so the modal only lists the site's real tools — costs: a tool added later stays hidden from the modal until re-scan, but is still blocked (safe).
-- Ruling: credit link URL https://augrafi.com/ (assumed; confirm with user at the end). Placeholder button default text "Allow and load" kept (editable).
+- Ruling: credit link URL https://augrafi.co.za/ (confirmed by user). Placeholder button default text "Allow and load" kept (editable).
 - Ruling: hidden services = permanently blocked (one-off load only) — matches spec 7.2 "stays blocked"; with the Task 17 undetected-hidden ruling, a newly added tool stays blocked until re-scan (Dashboard should prompt re-scan) — safe failure mode.
 - Ruling: log method filter allows 5 incl. gpc (spec 7.6 lists it; 7.1 says GPC alone isn't logged) — harmless.
 - Ruling: invalid path logged as '/' (keeps proof) accepted; rate limit before validation accepted.

@@ -160,7 +160,7 @@ export function openModal(
 			{ class: 'agc-modal__foot' },
 			save,
 			cfg.creditLink
-				? h('a', { class: 'agc-credit', href: 'https://augrafi.com/', target: '_blank', rel: 'noopener' }, t(cfg, 'credit'))
+				? h('a', { class: 'agc-credit', href: 'https://augrafi.co.za/', target: '_blank', rel: 'noopener' }, t(cfg, 'credit'))
 				: null
 		)
 	);
