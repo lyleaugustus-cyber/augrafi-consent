@@ -33,6 +33,7 @@ class Plugin {
 				( new Log\LogTable() )->maybe_upgrade();
 			}
 		);
+		add_action( 'rest_api_init', [ Rest\ConsentController::class, 'register' ] );
 		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
 	}
 }
