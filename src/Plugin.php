@@ -11,6 +11,7 @@ class Plugin {
 	public static function boot( string $plugin_file ): void {
 		// Priority 0: start early so this is the outer buffer; its callback runs last, on the output of any inner (cache/optimiser) buffers.
 		add_action( 'template_redirect', [ Blocker\OutputBuffer::class, 'start' ], 0 );
+		add_filter( 'wp_resource_hints', [ Blocker\ResourceHints::class, 'filter' ], 10, 2 );
 		// Priority 1: the denied-by-default signal must come before any Google tag in <head>.
 		add_action( 'wp_head', [ ConsentMode\ConsentMode::class, 'print_head_script' ], 1 );
 		// Priority 1: our deferred bundle is queued first. Config and CSS variables print at wp_head 2, before scripts (9) and styles (8).

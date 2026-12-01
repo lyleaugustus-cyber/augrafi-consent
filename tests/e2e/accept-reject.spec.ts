@@ -10,9 +10,11 @@ test('Accept all loads the trackers, updates Google consent and is logged', asyn
 	await openSite(v);
 	await accept(v.page).click();
 
-	await expect.poll(() => v.loaded(HOSTS.ga4), { message: 'GA4 loads after Accept' }).toBe(true);
+	await expect.poll(() => v.loadedUrl('gtag/js?id=G-E2ETEST01&src=fixture'), { message: 'the fixture GA4 tag loads after Accept' }).toBe(true);
+	await expect.poll(() => v.loadedUrl('gtm.js?id=GTM-E2E0001&src=enqueue'), { message: 'the enqueued GTM script loads after Accept' }).toBe(true);
+	await expect.poll(() => v.loadedUrl('fbevents.js?src=fixture'), { message: 'the fixture Meta Pixel loads' }).toBe(true);
+	await expect.poll(() => v.loadedUrl('fbevents.js?src=enqueue'), { message: 'the enqueued Meta script loads' }).toBe(true);
 	await expect.poll(() => v.loaded(HOSTS.hotjar)).toBe(true);
-	await expect.poll(() => v.loaded(HOSTS.meta)).toBe(true);
 	await expect.poll(() => v.loaded(HOSTS.youtube), { message: 'the YouTube embed loads' }).toBe(true);
 
 	const update = await consentUpdate(v.page);
@@ -78,7 +80,8 @@ test('choosing categories in Preferences loads only those services', async ({ br
 	await modal.getByRole('switch', { name: /Analytics/ }).first().click();
 	await modal.getByRole('button', { name: 'Save choices' }).click();
 
-	await expect.poll(() => v.loaded(HOSTS.ga4)).toBe(true);
+	await expect.poll(() => v.loadedUrl('gtag/js?id=G-E2ETEST01&src=fixture')).toBe(true);
+	await expect.poll(() => v.loadedUrl('gtm.js?id=GTM-E2E0001&src=enqueue')).toBe(true);
 	await expect.poll(() => v.loaded(HOSTS.hotjar)).toBe(true);
 	await v.page.waitForTimeout(400);
 	expect(v.loaded(HOSTS.meta), 'marketing stays off').toBe(false);

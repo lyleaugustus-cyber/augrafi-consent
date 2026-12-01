@@ -47,6 +47,9 @@ class Rewriter {
 	/** Link rel values that make the browser fetch the target before any consent. */
 	private const FETCHING_RELS = [ 'preload', 'prefetch', 'modulepreload' ];
 
+	/** Link rel values that only open a connection or look up DNS: still tell the tracker (or its resolver) who is visiting. */
+	private const HINT_RELS = [ 'preconnect', 'dns-prefetch' ];
+
 	/** Attributes a lazy-loader script copies into src later. */
 	private const LAZY_IFRAME_ATTRS = [ 'data-src', 'data-lazy-src' ];
 
@@ -115,7 +118,7 @@ class Rewriter {
 		return $m[0]; // Comment, raw-text element or other tag.
 	}
 
-	/** A preload/prefetch of a tracker file fetches it (and tells the tracker the visitor's IP) before consent. */
+	/** A preload/prefetch of a tracker file, or a preconnect/dns-prefetch to its host, reaches the tracker (or leaks a lookup) before consent. */
 	private function is_blockable_preload( string $link_tag ): bool {
 		$p = new \WP_HTML_Tag_Processor( $link_tag );
 		if ( ! $p->next_tag( 'link' ) ) {
@@ -127,10 +130,11 @@ class Rewriter {
 			return false;
 		}
 		$tokens = preg_split( '/\s+/', strtolower( trim( $rel ) ) );
-		if ( ! array_intersect( $tokens, self::FETCHING_RELS ) ) {
-			return false;
+		if ( array_intersect( $tokens, self::FETCHING_RELS ) && null !== $this->blocking_category( $this->library->match_url( $href ) ) ) {
+			return true;
 		}
-		return null !== $this->blocking_category( $this->library->match_url( $href ) );
+		// Hints usually carry only a host, so they are matched on the host.
+		return (bool) array_intersect( $tokens, self::HINT_RELS ) && null !== $this->blocking_category( $this->library->match_host( $href ) );
 	}
 
 	/**

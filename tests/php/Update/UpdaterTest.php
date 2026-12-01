@@ -35,8 +35,35 @@ class UpdaterTest extends TestCase {
 	}
 
 	public function test_boot_does_nothing_without_a_url() {
-		// No checker class is touched and no request is made: boot returns quietly.
-		Updater::boot( '/tmp/augrafi-consent.php' );
-		$this->assertTrue( true );
+		$called = false;
+		$result = Updater::boot(
+			'/tmp/augrafi-consent.php',
+			static function () use ( &$called ) {
+				$called = true;
+			}
+		);
+		$this->assertNull( $result );
+		$this->assertFalse( $called, 'no checker is built, so no request can be made' );
+	}
+
+	public function test_boot_with_a_url_builds_the_checker_and_wires_the_request_arg_filter() {
+		Filters\expectApplied( 'agc_update_url' )->once()->andReturn( 'https://updates.example.test/agc.json' );
+		$seen    = [];
+		$checker = new class() {
+			public $filters = [];
+			public function addHttpRequestArgFilter( $callback ) {
+				$this->filters[] = $callback;
+			}
+		};
+		$result = Updater::boot(
+			'/tmp/augrafi-consent.php',
+			static function ( $url, $file, $slug ) use ( &$seen, $checker ) {
+				$seen = [ $url, $file, $slug ];
+				return $checker;
+			}
+		);
+		$this->assertSame( $checker, $result );
+		$this->assertSame( [ 'https://updates.example.test/agc.json', '/tmp/augrafi-consent.php', 'augrafi-consent' ], $seen );
+		$this->assertSame( [ [ Updater::class, 'request_args' ] ], $checker->filters );
 	}
 }

@@ -19,6 +19,24 @@ test('no tracker request leaves the browser before a choice', async ({ browser }
 	await v.context.close();
 });
 
+test('no preconnect or dns-prefetch link points at a tracker host before a choice', async ({ browser }) => {
+	const v = await newVisitor(browser);
+	await openSite(v);
+	const hints = await v.page.evaluate(() =>
+		Array.from(document.querySelectorAll('link[rel~="preconnect"], link[rel~="dns-prefetch"]')).map((l) => l.getAttribute('href') || '')
+	);
+	const trackerHosts = Object.values(HOSTS).concat(['google-analytics.com', 'youtube-nocookie.com', 'doubleclick.net']);
+	for (const href of hints) {
+		for (const host of trackerHosts) {
+			expect(href, `resource hint ${href} must not point at ${host}`).not.toContain(host);
+		}
+	}
+	// The raw HTML too (the DOM could hide a link removed by script).
+	const html = await (await v.context.request.get('/')).text();
+	expect(html).not.toMatch(/<link[^>]+rel=['"][^'"]*(?:preconnect|dns-prefetch)[^>]*(?:googletagmanager|facebook\.net|hotjar|youtube)/i);
+	await v.context.close();
+});
+
 test('trackers added with wp_enqueue_script are paused too', async ({ browser }) => {
 	const v = await newVisitor(browser);
 	await openSite(v);

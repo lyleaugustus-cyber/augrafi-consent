@@ -277,8 +277,44 @@ class RewriterTest extends TestCase {
 	}
 
 	public function test_other_links_are_untouched() {
-		$html = '<link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="//www.googletagmanager.com">'
-			. '<link rel="preload" href="/font.woff2" as="font"><link rel="preload" href="https://www.google.com/recaptcha/api.js" as="script"><link rel="stylesheet" href="https://www.googletagmanager.com/x.css">';
+		$html = '<link rel="preload" href="/font.woff2" as="font"><link rel="preload" href="https://www.google.com/recaptcha/api.js" as="script"><link rel="stylesheet" href="https://www.googletagmanager.com/x.css">'
+			. '<link rel="preconnect" href="https://fonts.gstatic.com"><link rel="dns-prefetch" href="//cdn.example.com">';
+		$this->assertSame( $html, $this->rewriter()->rewrite( $html ) );
+	}
+
+	/** @return array<string,array{string}> */
+	public function tracker_hint_hrefs() {
+		return [
+			'ga4 bare //host'     => [ '//www.googletagmanager.com' ],
+			'gtm https host'      => [ 'https://www.googletagmanager.com' ],
+			'ga4 with trailing /' => [ 'https://www.google-analytics.com/' ],
+			'meta bare host'      => [ '//connect.facebook.net' ],
+			'meta https host'     => [ 'https://connect.facebook.net' ],
+			'youtube bare host'   => [ '//www.youtube.com' ],
+			'youtube-nocookie'    => [ 'https://www.youtube-nocookie.com' ],
+			'hotjar'              => [ '//static.hotjar.com' ],
+			'uppercase host'      => [ '//WWW.GoogleTagManager.com' ],
+		];
+	}
+
+	/** @dataProvider tracker_hint_hrefs */
+	public function test_preconnect_and_dns_prefetch_to_tracker_hosts_are_removed( string $href ) {
+		foreach ( [ 'preconnect', 'dns-prefetch', 'preconnect dns-prefetch' ] as $rel ) {
+			$html = '<head><link rel="' . $rel . '" href="' . $href . '" crossorigin><link rel="stylesheet" href="/a.css"></head>';
+			$this->assertSame( '<head><link rel="stylesheet" href="/a.css"></head>', $this->rewriter()->rewrite( $html ), $rel . ' ' . $href );
+		}
+	}
+
+	public function test_hints_to_necessary_services_and_other_hosts_stay() {
+		$html = '<link rel="preconnect" href="https://www.google.com/recaptcha/"><link rel="dns-prefetch" href="//fonts.googleapis.com"><link rel="preconnect" href="https://example.com">';
+		$this->assertSame( $html, $this->rewriter()->rewrite( $html ) );
+		// A service the owner marked necessary keeps its hints.
+		$out = $this->rewriter( [ 'services_necessary' => [ 'ga4' => 'needed' ] ] )->rewrite( '<link rel="preconnect" href="//www.google-analytics.com">' );
+		$this->assertSame( '<link rel="preconnect" href="//www.google-analytics.com">', $out );
+	}
+
+	public function test_hint_to_a_host_that_only_contains_a_tracker_name_stays() {
+		$html = '<link rel="preconnect" href="https://notgoogletagmanager.com.example.org">';
 		$this->assertSame( $html, $this->rewriter()->rewrite( $html ) );
 	}
 

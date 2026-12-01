@@ -71,9 +71,11 @@ for item in augrafi-consent.php uninstall.php composer.json composer.lock src da
 	rm -rf "$PLUGIN/$item"
 	cp -a "$ROOT/$item" "$PLUGIN/$item"
 done
+# src/ is re-copied every run, so the autoloader is rebuilt every run too (a new class must be found).
 if [ ! -f "$PLUGIN/vendor/autoload.php" ] || [ "$ROOT/composer.lock" -nt "$PLUGIN/vendor/autoload.php" ]; then
-	(cd "$PLUGIN" && composer install --no-dev --no-interaction --quiet --classmap-authoritative)
+	(cd "$PLUGIN" && composer install --no-dev --no-interaction --quiet)
 fi
+(cd "$PLUGIN" && composer dump-autoload --no-dev --optimize --no-interaction --quiet)
 
 # Optional: a licensed Divi 5 theme, for divi5.spec.ts.
 DIVI_ACTIVE=""
@@ -97,6 +99,12 @@ wp option update show_on_front page
 wp option update page_on_front "$PAGE_ID"
 
 # Activate as `admin` so that account becomes the agency user (admin2 stays a plain administrator).
+# AGC_E2E_DISABLE=1 leaves the plugin inactive: used to prove the specs fail without it (mutation check).
+if [ -n "${AGC_E2E_DISABLE:-}" ]; then
+	echo "AGC_E2E_DISABLE set: Augrafi Consent NOT activated"
+	echo "E2E WordPress ready at $URL (plugin disabled)"
+	exit 0
+fi
 wp plugin activate augrafi-consent --user=admin
 wp option update agc_settings --format=json '{"enabled":true,"wizard_done":true,"regions":["eu"],"consent_mode":"basic","agency_mode":true,"floating_button":true}' --user=admin
 wp eval 'update_option( "agc_settings", array_merge( get_option( "agc_settings" ), [ "agency_users" => [ get_user_by( "login", "admin" )->ID ] ] ) );'

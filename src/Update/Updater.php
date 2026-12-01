@@ -34,12 +34,24 @@ class Updater {
 		return is_array( $filtered ) ? $filtered : $args;
 	}
 
-	public static function boot( string $plugin_file ): void {
+	/**
+	 * @param string        $plugin_file Main plugin file.
+	 * @param callable|null $factory     Builds the checker: fn( $url, $plugin_file, $slug ). Defaults to Plugin Update Checker; a seam for tests.
+	 * @return object|null The checker, or null when updates are off.
+	 */
+	public static function boot( string $plugin_file, ?callable $factory = null ) {
 		$url = self::update_url();
-		if ( '' === $url || ! class_exists( '\YahnisElsts\PluginUpdateChecker\v5\PucFactory' ) ) {
-			return;
+		if ( '' === $url ) {
+			return null;
 		}
-		$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( $url, $plugin_file, self::SLUG );
+		if ( null === $factory ) {
+			if ( ! class_exists( '\YahnisElsts\PluginUpdateChecker\v5\PucFactory' ) ) {
+				return null;
+			}
+			$factory = [ '\YahnisElsts\PluginUpdateChecker\v5\PucFactory', 'buildUpdateChecker' ];
+		}
+		$checker = $factory( $url, $plugin_file, self::SLUG );
 		$checker->addHttpRequestArgFilter( [ self::class, 'request_args' ] );
+		return $checker;
 	}
 }

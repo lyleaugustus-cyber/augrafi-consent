@@ -21,6 +21,8 @@ export interface Visitor {
 	requests: string[];
 	/** True when a request to the host (or a subdomain) was made. */
 	loaded: (host: string) => boolean;
+	/** True when a request whose URL contains the text was made (tells fixture tags from enqueued ones by `src=` marker). */
+	loadedUrl: (part: string) => boolean;
 }
 
 function hostOf(url: string): string {
@@ -55,7 +57,8 @@ export async function newVisitor(browser: Browser, options: Parameters<Browser['
 	});
 	const page = await context.newPage();
 	const loaded = (host: string): boolean => requests.some((u) => hostOf(u) === host || hostOf(u).endsWith('.' + host));
-	return { context, page, requests, loaded };
+	const loadedUrl = (part: string): boolean => requests.some((u) => u.includes(part));
+	return { context, page, requests, loaded, loadedUrl };
 }
 
 /** Wait until the banner is on screen and the page has been quiet for a moment. */

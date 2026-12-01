@@ -160,4 +160,27 @@ class ServiceLibraryTest extends TestCase {
 			$ids[] = $e['id'];
 		}
 	}
+
+	public function test_match_host_finds_services_by_bare_host() {
+		$lib = $this->library();
+		foreach ( [ '//www.googletagmanager.com' => [ 'ga4', 'gtm', 'google-ads' ], 'https://connect.facebook.net' => [ 'meta-pixel', 'facebook-embed' ], '//www.youtube.com' => [ 'youtube' ], 'static.hotjar.com' => [ 'hotjar' ], 'HTTPS://WWW.YOUTUBE-NOCOOKIE.COM/' => [ 'youtube' ] ] as $url => $ids ) {
+			$match = $lib->match_host( $url );
+			$this->assertNotNull( $match, $url );
+			$this->assertContains( $match->id, $ids, $url );
+		}
+	}
+
+	public function test_match_host_does_not_match_lookalike_or_unknown_hosts() {
+		$lib = $this->library();
+		$this->assertNull( $lib->match_host( '//notyoutube.com' ) );
+		$this->assertNull( $lib->match_host( '//youtube.com.example.org' ) );
+		$this->assertNull( $lib->match_host( 'https://example.com' ) );
+		$this->assertNull( $lib->match_host( '' ) );
+		$this->assertNull( $lib->match_host( '/relative/path' ) );
+	}
+
+	public function test_match_host_prefers_a_necessary_service_on_the_same_host() {
+		$match = $this->library()->match_host( 'https://www.google.com' );
+		$this->assertSame( 'necessary', $this->library()->effective_category( $match->id ) );
+	}
 }

@@ -72,6 +72,42 @@ class ServiceLibrary {
 		return $this->match( $url, 'src_patterns' );
 	}
 
+	/**
+	 * Service whose domain a bare host or URL belongs to, for resource hints (`//host`, `https://host`).
+	 * Compares hosts only, using the host part of each src pattern, so a hint with no path still matches.
+	 * A service the owner marked necessary wins over a non-necessary one on the same host.
+	 */
+	public function match_host( string $url ): ?Service {
+		$host = self::host_of( $url );
+		if ( '' === $host ) {
+			return null;
+		}
+		$found = null;
+		foreach ( $this->services as $service ) {
+			foreach ( $service->src_patterns as $pattern ) {
+				$pattern_host = ltrim( self::host_of( $pattern ), '.' );
+				if ( '' === $pattern_host || false === strpos( $pattern_host, '.' ) ) {
+					continue;
+				}
+				if ( $host === $pattern_host || substr( $host, -strlen( $pattern_host ) - 1 ) === '.' . $pattern_host ) {
+					if ( 'necessary' === $this->effective_category( $service->id ) ) {
+						return $service;
+					}
+					$found = $found ?? $service;
+				}
+			}
+		}
+		return $found;
+	}
+
+	/** Lower-case host of a URL, protocol-relative URL, bare host or src pattern; '' when there is none. */
+	private static function host_of( string $url ): string {
+		$url = strtolower( trim( $url ) );
+		$url = (string) preg_replace( '~^(?:[a-z][a-z0-9+.-]*:)?//~', '', $url );
+		$host = (string) preg_split( '~[/?#:]~', $url, 2 )[0];
+		return preg_match( '~^\.?[a-z0-9-]+(?:\.[a-z0-9-]+)+$~', $host ) ? $host : '';
+	}
+
 	public function match_inline( string $code ): ?Service {
 		return $this->match( $code, 'inline_patterns' );
 	}
