@@ -15,6 +15,8 @@ class Scanner {
 	const TOKEN_TRANSIENT = 'agc_scan_token';
 	const TOKEN_TTL       = 120;
 	const MAX_CONTENT     = 20;
+	/** Source attributes: the real one plus those lazy-loading / delay plugins park the URL in. */
+	const LAZY_SRC_ATTRIBUTES = [ 'src', 'data-rocket-src', 'data-src', 'data-lazy-src' ];
 
 	/** @var ServiceLibrary */
 	private $library;
@@ -140,9 +142,11 @@ class Scanner {
 
 		if ( preg_match_all( '#<script\b([^>]*)>(.*?)</script\s*>#is', $html, $scripts, PREG_SET_ORDER ) ) {
 			foreach ( $scripts as $script ) {
-				$src = $this->attribute( $script[1], 'src' );
-				if ( '' !== $src ) {
-					$add( $this->library->match_url( $src ) );
+				foreach ( self::LAZY_SRC_ATTRIBUTES as $name ) {
+					$src = $this->attribute( $script[1], $name );
+					if ( '' !== $src ) {
+						$add( $this->library->match_url( $src ) );
+					}
 				}
 				if ( '' !== trim( $script[2] ) ) {
 					$add( $this->library->match_inline( $script[2] ) );
@@ -151,9 +155,12 @@ class Scanner {
 		}
 		if ( preg_match_all( '#<(iframe|img|link)\b([^>]*)>#i', $html, $tags, PREG_SET_ORDER ) ) {
 			foreach ( $tags as $tag ) {
-				$url = $this->attribute( $tag[2], 'link' === strtolower( $tag[1] ) ? 'href' : 'src' );
-				if ( '' !== $url ) {
-					$add( $this->library->match_url( $url ) );
+				$names = 'link' === strtolower( $tag[1] ) ? [ 'href' ] : ( 'iframe' === strtolower( $tag[1] ) ? self::LAZY_SRC_ATTRIBUTES : [ 'src' ] );
+				foreach ( $names as $name ) {
+					$url = $this->attribute( $tag[2], $name );
+					if ( '' !== $url ) {
+						$add( $this->library->match_url( $url ) );
+					}
 				}
 			}
 		}

@@ -139,6 +139,16 @@ class ScannerTest extends TestCase {
 		$this->assertArrayHasKey( 'ga4', $result['found'] );
 	}
 
+	public function test_scan_detects_lazy_loader_source_attributes() {
+		foreach ( [ 'data-rocket-src', 'data-src', 'data-lazy-src' ] as $attr ) {
+			$html   = '<html><body><script type="rocketlazyloadscript" ' . $attr . '="https://www.googletagmanager.com/gtag/js?id=G-1"></script>'
+				. '<iframe ' . $attr . "='https://www.youtube.com/embed/abc'></iframe></body></html>";
+			$result = $this->scanner( static function () use ( $html ) { return $html; } )->run();
+			$this->assertArrayHasKey( 'ga4', $result['found'], $attr . ' on a script' );
+			$this->assertArrayHasKey( 'youtube', $result['found'], $attr . ' on an iframe' );
+		}
+	}
+
 	public function test_scan_token_disables_rewriting_once() {
 		$this->options['agc_settings'] = [ 'enabled' => true ];
 		Functions\when( 'is_admin' )->justReturn( false );
