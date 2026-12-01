@@ -104,12 +104,19 @@ class Scanner {
 			'timeout'     => 10,
 			'redirection' => 3,
 			'cookies'     => [],
+			'headers'     => [
+				'Cache-Control' => 'no-cache',
+				'Pragma'        => 'no-cache',
+			],
 			'user-agent'  => 'AugrafiConsentScanner/1.0',
 		];
 		$host = wp_parse_url( $url, PHP_URL_HOST );
-		if ( is_string( $host ) && $host === wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) {
+		$home = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		if ( is_string( $host ) && is_string( $home ) && 0 === strcasecmp( $host, $home ) ) {
 			$args['sslverify'] = false; // Same-host loopback with a self-signed certificate is common on dev and staging.
 		}
+		// A unique argument per request defeats caches that ignore the scan params.
+		$url      = add_query_arg( [ 'agc_scan_nonce' => wp_generate_password( 12, false ) ], $url );
 		$response = wp_remote_get( $url, $args );
 		if ( is_wp_error( $response ) ) {
 			return null;

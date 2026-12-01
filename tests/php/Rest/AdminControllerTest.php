@@ -278,6 +278,33 @@ class AdminControllerTest extends TestCase {
 		$this->assertSame( [ 'id', 'name', 'category' ], array_keys( $data['services'][0] ) );
 	}
 
+	public function test_scan_hides_custom_rules_and_necessary_overrides_from_client_admin() {
+		$this->options['agc_settings']['custom_rules']       = [ [ 'pattern' => 'secret-tracker.js', 'category' => 'marketing', 'name' => 'Secret rule' ] ];
+		$this->options['agc_settings']['services_necessary'] = [ 'ga4' => true ];
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		Functions\when( 'get_posts' )->justReturn( [] );
+		Functions\when( 'wp_generate_password' )->justReturn( 'tok' );
+		Functions\when( 'set_transient' )->justReturn( true );
+		Functions\when( 'delete_transient' )->justReturn( true );
+		Functions\when( 'add_query_arg' )->alias( static function ( $a, $u ) { return $u . '?' . http_build_query( (array) $a ); } );
+		Functions\when( 'wp_remote_get' )->justReturn( [ 'body' => file_get_contents( dirname( __DIR__ ) . '/fixtures/ga4.html' ) . '<script src="https://x.test/secret-tracker.js"></script>' ] );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->alias( static function ( $r ) { return $r['body']; } );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+
+		$this->user = 2; // Admin but not an agency user.
+		$data       = $this->controller->scan( $this->request() )->get_data();
+		$this->assertSame( [ 'ga4' ], array_keys( $data['found'] ) );
+		$this->assertSame( [ 'ga4' ], array_column( $data['services'], 'id' ) );
+		$this->assertSame( 'analytics', $data['services'][0]['category'], 'necessary override not revealed' );
+
+		$this->user = 1; // Agency user sees everything.
+		$data       = $this->controller->scan( $this->request() )->get_data();
+		$this->assertContains( 'custom-0', array_column( $data['services'], 'id' ) );
+		$this->assertSame( 'necessary', $data['services'][ array_search( 'ga4', array_column( $data['services'], 'id' ), true ) ]['category'] );
+	}
+
 	public function test_me() {
 		$this->assertSame( [ 'agency' => true, 'agency_mode' => true, 'can_claim' => false, 'conflicts' => [ 'Cookiebot' ] ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
 		$this->user = 2;

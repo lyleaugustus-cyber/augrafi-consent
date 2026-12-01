@@ -44,7 +44,7 @@ class Exclusions {
 	}
 
 	/** True for the site scanner's own request: both params present and the token matches the stored one. */
-	private static function is_scan_request(): bool {
+	public static function is_scan_request(): bool {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- possession of the one-run secret token is the authorisation.
 		if ( ! isset( $_GET['agc_scan'], $_GET['agc_scan_token'] ) || ! is_string( $_GET['agc_scan_token'] ) ) {
 			return false;

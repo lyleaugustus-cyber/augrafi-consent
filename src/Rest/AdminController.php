@@ -195,21 +195,38 @@ class AdminController {
 	// Scan ------------------------------------------------------------------------
 
 	public function scan( $request ) {
-		$library  = new ServiceLibrary( Settings::get() );
-		$result   = ( new Scanner( $library ) )->run();
+		// Detection uses the full settings so blocking-relevant matches are complete.
+		$result = ( new Scanner( new ServiceLibrary( Settings::get() ) ) )->run();
+
+		// The response is built like get_services: client admins see neither custom rules nor "necessary" overrides.
+		$agency   = AgencyMode::is_agency_user( $this->user() );
+		$view     = AgencyMode::filter_for_user( Settings::get(), AgencyMode::restricted_settings(), $this->user() );
+		$library  = new ServiceLibrary( $view );
+		$found    = [];
 		$services = [];
-		foreach ( array_keys( $result['found'] ) as $id ) {
-			$service = $library->get( (string) $id );
-			if ( $service ) {
-				$services[] = [
-					'id'       => $service->id,
-					'name'     => $service->name,
-					'category' => $library->effective_category( $service->id ),
-				];
+		foreach ( $result['found'] as $id => $urls ) {
+			if ( ! $agency && 0 === strpos( (string) $id, 'custom-' ) ) {
+				continue;
 			}
+			$service = $library->get( (string) $id );
+			if ( ! $service ) {
+				continue;
+			}
+			$found[ $id ] = $urls;
+			$services[]   = [
+				'id'       => $service->id,
+				'name'     => $service->name,
+				'category' => $library->effective_category( $service->id ),
+			];
 		}
-		$result['services'] = $services;
-		return new \WP_REST_Response( $result, 200 );
+		return new \WP_REST_Response(
+			[
+				'found'    => $found,
+				'errors'   => $result['errors'],
+				'services' => $services,
+			],
+			200
+		);
 	}
 
 	// Log -------------------------------------------------------------------------

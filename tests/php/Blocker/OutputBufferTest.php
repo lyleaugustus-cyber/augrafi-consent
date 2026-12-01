@@ -103,4 +103,33 @@ class OutputBufferTest extends TestCase {
 		);
 		$this->assertSame( self::PAGE, OutputBuffer::callback( self::PAGE ) );
 	}
+
+	public function test_valid_scan_request_is_marked_uncacheable() {
+		Functions\when( 'get_transient' )->justReturn( 'secret' );
+		$_GET = [ 'agc_scan' => '1', 'agc_scan_token' => 'secret' ];
+		$nocache = 0;
+		Functions\when( 'nocache_headers' )->alias(
+			static function () use ( &$nocache ) {
+				$nocache++;
+			}
+		);
+		OutputBuffer::start();
+		$_GET = [];
+		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
+		$this->assertSame( 1, $nocache );
+	}
+
+	public function test_normal_request_is_not_marked_uncacheable() {
+		Functions\when( 'nocache_headers' )->alias(
+			static function () {
+				throw new \LogicException( 'must not be called' );
+			}
+		);
+		$level = ob_get_level();
+		OutputBuffer::start();
+		while ( ob_get_level() > $level ) {
+			ob_end_clean();
+		}
+		$this->assertTrue( true );
+	}
 }

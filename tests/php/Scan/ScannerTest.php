@@ -170,4 +170,26 @@ class ScannerTest extends TestCase {
 		$_GET = [ 'agc_scan' => '1', 'agc_scan_token' => 'anything' ];
 		$this->assertTrue( Exclusions::should_rewrite(), 'no token stored: scan params are ignored' );
 	}
+
+	public function test_http_fetch_sends_no_cache_headers_and_cache_busting_nonce() {
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( 'ok' );
+		$calls = [];
+		Functions\when( 'wp_remote_get' )->alias(
+			static function ( $url, $args ) use ( &$calls ) {
+				$calls[] = [ $url, $args ];
+				return [];
+			}
+		);
+		$this->assertSame( 'ok', Scanner::http_fetch( 'https://EXAMPLE.test/a/?agc_scan=1' ) );
+		Scanner::http_fetch( 'https://EXAMPLE.test/a/?agc_scan=1' );
+		$this->assertSame( 'no-cache', $calls[0][1]['headers']['Cache-Control'] );
+		$this->assertSame( 'no-cache', $calls[0][1]['headers']['Pragma'] );
+		$this->assertSame( 3, $calls[0][1]['redirection'] );
+		$this->assertFalse( $calls[0][1]['sslverify'], 'same host compared case-insensitively' );
+		$this->assertStringContainsString( 'agc_scan_nonce=', $calls[0][0] );
+		$this->assertNotSame( $calls[0][0], $calls[1][0], 'nonce differs per request' );
+	}
 }
