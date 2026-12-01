@@ -35,11 +35,13 @@ test('"Always allow" remembers the service', async ({ browser }) => {
 	await placeholder.getByRole('checkbox', { name: /Always allow YouTube/ }).check();
 	await placeholder.getByRole('button', { name: 'Allow and load' }).click();
 	await expect.poll(() => v.loaded(HOSTS.youtube)).toBe(true);
-	await expect(v.page.locator('.agc-banner')).toHaveCount(0);
+	// Always allow is not an answer to the banner: it stays until the visitor chooses.
+	await expect(v.page.locator('.agc-banner')).toBeVisible();
 
 	v.requests.length = 0;
 	await v.page.reload({ waitUntil: 'load' });
 	await expect.poll(() => v.loaded(HOSTS.youtube)).toBe(true);
 	expect(v.loaded(HOSTS.ga4), 'analytics was not allowed').toBe(false);
+	await expect(v.page.locator('.agc-banner')).toBeVisible();
 	await v.context.close();
 });
