@@ -73,4 +73,13 @@ class ShortcodesTest extends TestCase {
 		// GA4 now sits in the Necessary table, which comes first.
 		$this->assertLessThan( strpos( $html, '<h3>Analytics</h3>' ), strpos( $html, 'Google Analytics' ) );
 	}
+
+	public function test_link_text_attributes_are_escaped() {
+		$this->options['agc_settings'] = [ 'regions' => [ 'us' ] ];
+		$evil                          = '"><script>alert(1)</script>';
+		foreach ( [ Shortcodes::preferences_link( [ 'text' => $evil ] ), Shortcodes::do_not_sell_link( [ 'text' => $evil ] ) ] as $html ) {
+			$this->assertStringNotContainsString( '<script>', $html );
+			$this->assertStringContainsString( '&lt;script&gt;', $html );
+		}
+	}
 }

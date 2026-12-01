@@ -21,7 +21,7 @@ const FIELDS: Array<[string, string, boolean?]> = [
 ];
 
 export function TextsPanel() {
-	const { settings, error, reload } = useSettings();
+	const { settings, setSettings, error, reload } = useSettings();
 	const [edits, setEdits] = useState<Record<string, string>>({});
 	const [status, setStatus] = useState<StatusMessage | null>(null);
 	const [saving, setSaving] = useState(false);
@@ -34,7 +34,8 @@ export function TextsPanel() {
 	const save = async (): Promise<void> => {
 		setSaving(true);
 		try {
-			await saveSettings({ texts });
+			// Only what was changed: untouched defaults stay unsaved so they keep following the site language.
+			setSettings(await saveSettings({ texts: edits }));
 			setEdits({});
 			setStatus({ kind: 'ok', text: __('Saved.', 'augrafi-consent') });
 		} catch (e) {

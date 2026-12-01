@@ -47,7 +47,7 @@ export function startServer(over: Partial<Server> = {}): Server {
 		if (route === '/agc/v1/me') return server.me;
 		if (route === '/agc/v1/settings' && method === 'GET') return server.settings;
 		if (route === '/agc/v1/settings') {
-			server.settings = { ...server.settings, ...req.data };
+			server.settings = { ...server.settings, ...req.data, ...(req.data.texts ? { texts: { ...server.settings.texts, ...req.data.texts } } : {}) };
 			return server.settings;
 		}
 		if (route === '/agc/v1/services') return LIBRARY;

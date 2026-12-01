@@ -77,7 +77,17 @@ describe('banner text screen', () => {
 		fireEvent.change(title, { target: { value: 'Hello' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Save text' }));
 		await screen.findByText('Saved.');
-		expect(server.called('POST', '/agc/v1/settings')[0].data.texts.title).toBe('Hello');
+		expect(server.called('POST', '/agc/v1/settings')[0].data.texts).toEqual({ title: 'Hello' });
+		expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Hello');
+
+		// A second save keeps the first change.
+		fireEvent.change(screen.getByLabelText('Accept button'), { target: { value: 'Yes' } });
+		fireEvent.click(screen.getByRole('button', { name: 'Save text' }));
+		await waitFor(() => expect(server.called('POST', '/agc/v1/settings')).toHaveLength(2));
+		expect(server.called('POST', '/agc/v1/settings')[1].data.texts).toEqual({ accept: 'Yes' });
+		expect(server.settings.texts.title).toBe('Hello');
+		expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Hello');
+		expect((screen.getByLabelText('Accept button') as HTMLInputElement).value).toBe('Yes');
 	});
 });
 
@@ -157,6 +167,15 @@ describe('agency screen', () => {
 		fireEvent.click(await screen.findByLabelText('Agency mode'));
 		await waitFor(() => expect(server.called('POST', '/agc/v1/settings')[0]?.data).toEqual({ agency_mode: false }));
 		expect(screen.getByText(/Cal Client claimed agency control/)).toBeTruthy();
+	});
+});
+
+describe('agency screen access', () => {
+	it('is not shown to non-agency admins even when agency mode is off', async () => {
+		startServer({ me: { agency: false, agency_mode: false, can_claim: false, conflicts: [] } });
+		render(<AdminApp page="agency" />);
+		expect(await screen.findByText(/for the agency that set up the site/)).toBeTruthy();
+		expect(screen.queryByLabelText('Agency mode')).toBeNull();
 	});
 });
 

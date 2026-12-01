@@ -74,7 +74,7 @@ export function LogPanel() {
 					<button type="button" className="button" onClick={apply}>
 						{__('Apply filters', 'augrafi-consent')}
 					</button>{' '}
-					<a className="button" href={logExportUrl(draft)}>
+					<a className="button" href={logExportUrl(applied)}>
 						{__('Export CSV', 'augrafi-consent')}
 					</a>
 				</p>

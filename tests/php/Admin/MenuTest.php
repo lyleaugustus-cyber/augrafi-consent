@@ -31,4 +31,10 @@ class MenuTest extends TestCase {
 		$this->options['agc_settings']['agency_users'] = [ 5 ];
 		$this->assertTrue( Menu::show_agency_pages() );
 	}
+
+	public function test_agency_screen_only_for_agency_users_even_when_agency_mode_is_off() {
+		$slugs = array_keys( Menu::pages( true, false ) );
+		$this->assertContains( 'agc-advanced', $slugs );
+		$this->assertNotContains( 'agc-agency', $slugs );
+	}
 }

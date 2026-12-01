@@ -35,6 +35,8 @@ describe('consent log screen', () => {
 		fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-10-01' } });
 		fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-10-31' } });
 		fireEvent.change(screen.getByLabelText('Method'), { target: { value: 'reject_all' } });
+		expect(new URL(screen.getByRole('link', { name: 'Export CSV' }).getAttribute('href')!).searchParams.get('from')).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
 		const href = new URL(screen.getByRole('link', { name: 'Export CSV' }).getAttribute('href')!);
 		expect(href.origin + href.pathname).toBe('https://example.test/wp-json/agc/v1/log/export');
 		expect(href.searchParams.get('from')).toBe('2026-10-01');

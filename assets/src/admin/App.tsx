@@ -36,7 +36,7 @@ function screen(page: string, me: Me) {
 		case 'advanced':
 			return agencyAllowed(me) ? <AdvancedPanel /> : <p role="alert">{__('This screen is for the agency that set up the site.', 'augrafi-consent')}</p>;
 		case 'agency':
-			return agencyAllowed(me) ? <AgencyPanel me={me} /> : <p role="alert">{__('This screen is for the agency that set up the site.', 'augrafi-consent')}</p>;
+			return me.agency ? <AgencyPanel me={me} /> : <p role="alert">{__('This screen is for the agency that set up the site.', 'augrafi-consent')}</p>;
 		default:
 			return <Dashboard me={me} />;
 	}

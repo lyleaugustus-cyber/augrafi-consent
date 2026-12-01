@@ -24,9 +24,10 @@ class Menu {
 
 	/**
 	 * Menu pages: slug => [ title, page ]. `page` is the value of `data-page` on the React root.
-	 * Advanced and Agency are included only when $with_agency is true.
+	 * Advanced is included when $with_agency is true; Agency when $with_agency_screen is true (defaults to $with_agency).
 	 */
-	public static function pages( bool $with_agency ): array {
+	public static function pages( bool $with_agency, ?bool $with_agency_screen = null ): array {
+		$with_agency_screen = null === $with_agency_screen ? $with_agency : $with_agency_screen;
 		$pages = [
 			'agc'        => [ 'title' => __( 'Dashboard', 'augrafi-consent' ), 'page' => 'dashboard' ],
 			'agc-wizard' => [ 'title' => __( 'Setup wizard', 'augrafi-consent' ), 'page' => 'wizard' ],
@@ -36,7 +37,10 @@ class Menu {
 		];
 		if ( $with_agency ) {
 			$pages['agc-advanced'] = [ 'title' => __( 'Advanced', 'augrafi-consent' ), 'page' => 'advanced' ];
-			$pages['agc-agency']   = [ 'title' => __( 'Agency', 'augrafi-consent' ), 'page' => 'agency' ];
+		}
+		// The Agency screen manages the agency itself, so only agency users get it, whatever Agency mode says.
+		if ( $with_agency_screen ) {
+			$pages['agc-agency'] = [ 'title' => __( 'Agency', 'augrafi-consent' ), 'page' => 'agency' ];
 		}
 		return $pages;
 	}
@@ -47,7 +51,7 @@ class Menu {
 	}
 
 	public static function register(): void {
-		$pages = self::pages( self::show_agency_pages() );
+		$pages = self::pages( self::show_agency_pages(), AgencyMode::is_agency_user( (int) get_current_user_id() ) );
 		foreach ( $pages as $slug => $info ) {
 			if ( 'agc' === $slug ) {
 				add_menu_page( __( 'Augrafi Consent', 'augrafi-consent' ), __( 'Augrafi Consent', 'augrafi-consent' ), self::CAPABILITY, $slug, [ self::class, 'render' ], 'dashicons-shield', 80 );
