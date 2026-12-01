@@ -42,6 +42,10 @@ class Plugin {
 		add_action( 'init', [ Frontend\Shortcodes::class, 'register' ] );
 		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
 
+		// Translation plugins list our texts once their own hooks are ready.
+		add_action( 'init', [ I18n\StringRegistry::class, 'register' ], 20 );
+		Update\Updater::boot( $plugin_file );
+
 		Divi\Divi5Integration::init();
 		Admin\Menu::init();
 	}

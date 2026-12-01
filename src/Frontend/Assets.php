@@ -2,6 +2,7 @@
 namespace Augrafi\Consent\Frontend;
 
 use Augrafi\Consent\Blocker\Exclusions;
+use Augrafi\Consent\I18n\StringRegistry;
 use Augrafi\Consent\Services\ServiceLibrary;
 use Augrafi\Consent\Settings\Settings;
 use Augrafi\Consent\Style\StyleSettings;
@@ -21,6 +22,11 @@ class Assets {
 		if ( ! Exclusions::should_rewrite() ) {
 			return;
 		}
+		if ( false === self::encoded_config() ) {
+			// Without a config the banner would throw, so the bundle is not loaded at all.
+			do_action( 'agc_config_error' );
+			return;
+		}
 		$base = AGC_URL . 'assets/build/';
 		wp_enqueue_style( self::HANDLE, $base . 'frontend.css', [], AGC_VERSION );
 		wp_enqueue_script( self::HANDLE, $base . 'frontend.js', [], AGC_VERSION, [ 'strategy' => 'defer', 'in_footer' => false ] );
@@ -31,14 +37,22 @@ class Assets {
 		if ( ! Exclusions::should_rewrite() ) {
 			return;
 		}
-		$css  = StyleSettings::to_css( StyleSettings::get() );
-		$json = wp_json_encode( self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$json = self::encoded_config();
+		if ( false === $json ) {
+			return; // enqueue() already reported it and skipped the bundle.
+		}
+		$css = StyleSettings::to_css( StyleSettings::get() );
 
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is sanitised by StyleSettings; JSON is encoded with the HEX flags, so it cannot close the tag.
 		echo '<style id="agc-vars">' . $css . "</style>\n";
 		// data-agc-skip keeps our own Rewriter from pausing this script (the patterns it lists would match).
 		echo '<script id="agc-config" data-agc-skip>window.agcConfig=' . $json . ";</script>\n";
 		// phpcs:enable
+	}
+
+	/** @return string|false The config as JSON that cannot close a script tag, or false when encoding fails. */
+	private static function encoded_config() {
+		return wp_json_encode( self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 	}
 
 	/** script_loader_tag filter: our bundle must never be paused by the Rewriter. */
@@ -90,7 +104,7 @@ class Assets {
 			'services'          => $services,
 			'consentMode'       => $settings['consent_mode'],
 			'restUrl'           => rest_url( 'agc/v1/consent' ),
-			'texts'             => array_merge( $settings['texts'], self::interface_texts() ),
+			'texts'             => array_merge( StringRegistry::translate_texts( $settings['texts'] ), self::interface_texts() ),
 			'regions'           => array_values( $settings['regions'] ),
 			'floatingButton'    => (bool) $settings['floating_button'],
 			'doNotSell'         => in_array( 'us', (array) $settings['regions'], true ),

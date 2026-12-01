@@ -4,3 +4,7 @@ assets/build/
 dist/
 .superpowers/
 .phpunit.result.cache
+tests/e2e/.wp/
+tests/e2e/.cache/
+test-results/
+playwright-report/

@@ -17,6 +17,10 @@ abstract class TestCase extends PolyfillTestCase {
 
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
+		// Translation-plugin functions: Brain Monkey keeps defined functions for the whole run, so every test gets pass-through defaults.
+		Functions\when( 'icl_register_string' )->justReturn( null );
+		Functions\when( 'pll_register_string' )->justReturn( null );
+		Functions\when( 'pll__' )->returnArg();
 		Functions\when( 'sanitize_text_field' )->alias(
 			static function ( $v ) {
 				return trim( strip_tags( (string) $v ) );

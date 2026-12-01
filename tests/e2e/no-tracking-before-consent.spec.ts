@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import { HOSTS, newVisitor, openSite } from './helpers';
+
+test('no tracker request leaves the browser before a choice', async ({ browser }) => {
+	const v = await newVisitor(browser);
+	await openSite(v);
+
+	for (const [name, host] of Object.entries(HOSTS)) {
+		expect(v.loaded(host), `${name} (${host}) must not be requested before consent. Seen: ${v.requests.join(', ')}`).toBe(false);
+	}
+	expect(v.requests, 'no third-party request of any kind').toEqual([]);
+
+	// Trackers are present in the page but paused, and the YouTube iframe is replaced by a placeholder.
+	await expect(v.page.locator('script[type="text/plain"][data-agc-service="ga4"]').first()).toBeAttached();
+	await expect(v.page.locator('script[type="text/plain"][data-agc-service="meta-pixel"]').first()).toBeAttached();
+	await expect(v.page.locator('script[type="text/plain"][data-agc-service="hotjar"]').first()).toBeAttached();
+	await expect(v.page.locator('.agc-placeholder')).toBeVisible();
+	await expect(v.page.locator('iframe[src*="youtube.com"]')).toHaveCount(0);
+	await v.context.close();
+});
+
+test('trackers added with wp_enqueue_script are paused too', async ({ browser }) => {
+	const v = await newVisitor(browser);
+	await openSite(v);
+	await expect(v.page.locator('script#e2e-gtm-js[type="text/plain"]')).toBeAttached();
+	await expect(v.page.locator('script#e2e-fbevents-js[type="text/plain"]')).toBeAttached();
+	expect(v.requests.filter((u) => /gtm\.js|fbevents\.js/.test(u))).toEqual([]);
+	await v.context.close();
+});
+
+test('the Google Consent Mode default is denied and printed before any Google tag', async ({ browser }) => {
+	const v = await newVisitor(browser);
+	await openSite(v);
+	const html = await v.page.content();
+	const defaultAt = html.indexOf("gtag('consent','default'");
+	expect(defaultAt).toBeGreaterThan(-1);
+	expect(html.slice(defaultAt, defaultAt + 400)).toContain('"analytics_storage":"denied"');
+	await v.context.close();
+});

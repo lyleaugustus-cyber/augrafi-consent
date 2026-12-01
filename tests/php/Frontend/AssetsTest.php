@@ -3,6 +3,7 @@ namespace Augrafi\Consent\Tests\Frontend;
 
 use Augrafi\Consent\Frontend\Assets;
 use Augrafi\Consent\Tests\TestCase;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 
 class AssetsTest extends TestCase {
@@ -132,5 +133,30 @@ class AssetsTest extends TestCase {
 		$other = Assets::mark_script_tag( '<script src="y.js" id="other-js"></script>', 'other' );
 		$this->assertStringContainsString( ' data-agc-skip', $ours );
 		$this->assertSame( '<script src="y.js" id="other-js"></script>', $other );
+	}
+
+	public function test_config_encode_failure_prints_nothing_skips_bundle_and_fires_action() {
+		Functions\when( 'wp_json_encode' )->justReturn( false );
+		Functions\expect( 'wp_enqueue_script' )->never();
+		Functions\expect( 'wp_enqueue_style' )->never();
+		Actions\expectDone( 'agc_config_error' )->once();
+
+		Assets::enqueue();
+		ob_start();
+		Assets::print_head();
+		$out = ob_get_clean();
+
+		$this->assertSame( '', $out, 'no window.agcConfig={} fallback and no CSS' );
+	}
+
+	public function test_texts_are_translated_through_the_string_registry() {
+		Functions\when( 'pll__' )->alias(
+			static function ( $s ) {
+				return 'Accept all' === $s ? 'Tout accepter' : $s;
+			}
+		);
+		$cfg = Assets::config();
+		$this->assertSame( 'Tout accepter', $cfg['texts']['accept'] );
+		$this->assertSame( 'Reject all', $cfg['texts']['reject'] );
 	}
 }

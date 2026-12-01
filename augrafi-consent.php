@@ -17,6 +17,11 @@ define( 'AGC_FILE', __FILE__ );
 define( 'AGC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGC_URL', plugin_dir_url( __FILE__ ) );
 
+// Update metadata URL, supplied by the agency at release time (or with the agc_update_url filter). Empty turns updates off.
+if ( ! defined( 'AGC_UPDATE_URL' ) ) {
+	define( 'AGC_UPDATE_URL', '' );
+}
+
 $agc_autoload = AGC_DIR . 'vendor/autoload.php';
 if ( ! is_readable( $agc_autoload ) ) {
 	return;
