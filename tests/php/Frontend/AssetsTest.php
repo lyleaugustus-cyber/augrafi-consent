@@ -33,13 +33,17 @@ class AssetsTest extends TestCase {
 		$this->options['agc_settings'] = [ 'enabled' => true ];
 	}
 
-	public function test_config_hides_hidden_services_from_ui_but_keeps_patterns() {
+	public function test_config_keeps_hidden_services_flagged_so_they_can_be_consented_to() {
 		$this->options['agc_settings']['services_hidden'] = [ 'youtube' ];
 		$cfg = Assets::config();
 
-		$ids = array_column( $cfg['services'], 'id' );
-		$this->assertNotContains( 'youtube', $ids );
-		$this->assertContains( 'ga4', $ids );
+		$by_id = [];
+		foreach ( $cfg['services'] as $service ) {
+			$by_id[ $service['id'] ] = $service;
+		}
+		$this->assertArrayHasKey( 'youtube', $by_id );
+		$this->assertTrue( $by_id['youtube']['hidden'] );
+		$this->assertFalse( $by_id['ga4']['hidden'] );
 		$this->assertArrayHasKey( 'youtube', $cfg['patterns'] );
 		$this->assertContains( 'youtube.com/embed', $cfg['patterns']['youtube'] );
 		$this->assertArrayHasKey( 'ga4', $cfg['patterns'] );

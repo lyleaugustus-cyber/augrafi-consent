@@ -66,9 +66,10 @@ class Assets {
 	/**
 	 * The `window.agcConfig` object (see AgcConfig in config.ts).
 	 *
-	 * `services` is what the visitor sees and can switch on, so it leaves out hidden
-	 * services. `patterns` lists every non-necessary service, hidden ones included,
-	 * so the front-end guard still pauses them.
+	 * `services` lists every service, hidden ones flagged `hidden: true`: the preferences
+	 * dialog does not show them, but they are consented to with their category (Accept all,
+	 * a category switch), so tags a tag manager injects later can start. `patterns` lists
+	 * every non-necessary service so the front-end guard pauses them until then.
 	 */
 	public static function config(): array {
 		$settings = Settings::get();
@@ -83,9 +84,6 @@ class Assets {
 			if ( 'necessary' !== $category ) {
 				$patterns[ $service->id ] = $service->src_patterns;
 			}
-			if ( in_array( $service->id, $hidden, true ) ) {
-				continue;
-			}
 			$services[] = [
 				'id'          => $service->id,
 				'name'        => $service->name,
@@ -93,6 +91,7 @@ class Assets {
 				'description' => $service->description,
 				'policyUrl'   => $service->policy_url,
 				'embed'       => $service->embed,
+				'hidden'      => in_array( $service->id, $hidden, true ),
 			];
 		}
 

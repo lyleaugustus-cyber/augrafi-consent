@@ -88,11 +88,10 @@ class ConsentCookie {
 		$on = isset( $state['s'] ) && is_array( $state['s'] ) ? $state['s'] : [];
 
 		if ( in_array( $key, Settings::CATEGORIES, true ) ) {
-			$settings = Settings::get();
-			$hidden   = is_array( $settings['services_hidden'] ) ? $settings['services_hidden'] : [];
-			$found    = false;
+			// Hidden services count too: the visitor consents to them through their category.
+			$found = false;
 			foreach ( $lib->all() as $service ) {
-				if ( in_array( $service->id, $hidden, true ) || $lib->effective_category( $service->id ) !== $key ) {
+				if ( $lib->effective_category( $service->id ) !== $key ) {
 					continue;
 				}
 				$found = true;

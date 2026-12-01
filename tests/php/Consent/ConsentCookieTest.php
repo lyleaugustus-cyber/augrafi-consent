@@ -85,7 +85,10 @@ class ConsentCookieTest extends TestCase {
 	public function test_has_category_requires_all_services() {
 		$lib   = $this->library( [ 'services_hidden' => [ 'clarity', 'hotjar' ] ] );
 		$state = $this->state( [ 's' => [ 'ga4' => 1, 'gtm' => 1 ] ] );
-		$this->assertTrue( ConsentCookie::has( $state, 'analytics', $lib ), 'hidden services are ignored' );
+		$this->assertFalse( ConsentCookie::has( $state, 'analytics', $lib ), 'hidden services count: a category is granted only when every service is on' );
+		$state['s']['clarity'] = 1;
+		$state['s']['hotjar']  = 1;
+		$this->assertTrue( ConsentCookie::has( $state, 'analytics', $lib ) );
 		$state['s']['gtm'] = 0;
 		$this->assertFalse( ConsentCookie::has( $state, 'analytics', $lib ) );
 		$this->assertFalse( ConsentCookie::has( $state, 'marketing', $lib ) );
