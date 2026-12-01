@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T06:28:34+00:00\n"
+"POT-Creation-Date: 2026-12-01T12:15:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: augrafi-consent\n"
@@ -68,30 +68,30 @@ msgstr ""
 msgid "Agency"
 msgstr ""
 
-#: src/Divi/PreferencesLinkModule.php:19
+#: src/Divi/PreferencesLinkModule.php:21
 msgid "Cookie Preferences Link"
 msgstr ""
 
-#: src/Divi/PreferencesLinkModule.php:25
+#: src/Divi/PreferencesLinkModule.php:27
 msgid "Link text"
 msgstr ""
 
-#: src/Divi/PreferencesLinkModule.php:31
+#: src/Divi/PreferencesLinkModule.php:33
 msgid "Alignment"
 msgstr ""
 
-#: src/Divi/PreferencesLinkModule.php:42
-#: assets/src/admin/Styler/StylePanel.js:149
+#: src/Divi/PreferencesLinkModule.php:44
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Link"
 msgstr ""
 
-#: src/Frontend/Assets.php:127
+#: src/Frontend/Assets.php:145
 #: src/Frontend/Shortcodes.php:54
 #: assets/src/admin/ui.js:32
 msgid "Necessary"
 msgstr ""
 
-#: src/Frontend/Assets.php:128
+#: src/Frontend/Assets.php:146
 #: src/Frontend/Shortcodes.php:55
 #: src/Settings/Settings.php:55
 #: assets/src/admin/Preview/Preview.js:72
@@ -99,54 +99,54 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: src/Frontend/Assets.php:129
+#: src/Frontend/Assets.php:147
 #: src/Frontend/Shortcodes.php:56
 #: assets/src/admin/ui.js:34
 msgid "Analytics"
 msgstr ""
 
-#: src/Frontend/Assets.php:130
+#: src/Frontend/Assets.php:148
 #: src/Frontend/Shortcodes.php:57
 #: assets/src/admin/ui.js:35
 msgid "Marketing"
 msgstr ""
 
-#: src/Frontend/Assets.php:131
+#: src/Frontend/Assets.php:149
 #: assets/src/admin/Wizard/ToolsStep.js:69
 msgid "Always on"
 msgstr ""
 
-#: src/Frontend/Assets.php:132
+#: src/Frontend/Assets.php:150
 msgid "Cookie settings"
 msgstr ""
 
-#: src/Frontend/Assets.php:133
+#: src/Frontend/Assets.php:151
 msgid "Close"
 msgstr ""
 
-#: src/Frontend/Assets.php:134
+#: src/Frontend/Assets.php:152
 msgid "Your consent ID"
 msgstr ""
 
-#: src/Frontend/Assets.php:135
+#: src/Frontend/Assets.php:153
 msgid "Your browser's Global Privacy Control signal is on, so marketing is off unless you turn it on here."
 msgstr ""
 
-#: src/Frontend/Assets.php:136
+#: src/Frontend/Assets.php:154
 msgid "Show services in {name}"
 msgstr ""
 
-#: src/Frontend/Assets.php:137
+#: src/Frontend/Assets.php:155
 #: src/Frontend/Shortcodes.php:75
 #: src/Frontend/Shortcodes.php:81
 msgid "Privacy policy"
 msgstr ""
 
-#: src/Frontend/Assets.php:138
+#: src/Frontend/Assets.php:156
 msgid "Always allow {name}"
 msgstr ""
 
-#: src/Frontend/Assets.php:139
+#: src/Frontend/Assets.php:157
 msgid "Consent by Augrafi"
 msgstr ""
 
@@ -162,76 +162,75 @@ msgstr ""
 msgid "Cookies"
 msgstr ""
 
-#: src/Rest/AdminController.php:151
-#: assets/src/admin/Agency/AgencyPanel.js:26
-msgid "At least one agency user must remain."
+#: src/Rest/AdminController.php:158
+msgid "At least one agency user who can manage options must remain."
 msgstr ""
 
-#: src/Rest/AdminController.php:185
+#: src/Rest/AdminController.php:193
 #: src/Style/StyleSettings.php:129
-#: assets/src/admin/Styler/StylePanel.js:127
+#: assets/src/admin/Styler/StylePanel.js:147
 msgid "This is not a valid style export."
 msgstr ""
 
-#: src/Rest/AdminController.php:373
-#: src/Rest/AdminController.php:378
+#: src/Rest/AdminController.php:381
+#: src/Rest/AdminController.php:386
 msgid "Agency control cannot be claimed."
 msgstr ""
 
-#: src/Rest/AdminController.php:398
+#: src/Rest/AdminController.php:406
 msgid "Cookie Policy"
 msgstr ""
 
-#: src/Rest/AdminController.php:405
+#: src/Rest/AdminController.php:413
 #: assets/src/admin/Wizard/BusinessStep.js:23
 msgid "The page could not be created."
 msgstr ""
 
 #. translators: %s: parameter name
-#: src/Rest/AdminController.php:499
+#: src/Rest/AdminController.php:507
 #, php-format
 msgid "Parameter %s must be a date in YYYY-MM-DD format."
 msgstr ""
 
-#: src/Rest/AdminController.php:507
+#: src/Rest/AdminController.php:515
 msgid "Unknown consent method."
 msgstr ""
 
-#: src/Rest/AdminController.php:530
+#: src/Rest/AdminController.php:538
 msgid "Page must be 1 or higher."
 msgstr ""
 
-#: src/Rest/ConsentController.php:63
+#: src/Rest/ConsentController.php:68
 msgid "Too many requests."
 msgstr ""
 
-#: src/Rest/ConsentController.php:68
+#: src/Rest/ConsentController.php:79
 msgid "Request body too large."
 msgstr ""
 
-#: src/Rest/ConsentController.php:77
-#: src/Rest/ConsentController.php:97
+#: src/Rest/ConsentController.php:88
+#: src/Rest/ConsentController.php:108
 msgid "Invalid request body."
 msgstr ""
 
-#: src/Rest/ConsentController.php:82
+#: src/Rest/ConsentController.php:93
 msgid "Invalid consent id."
 msgstr ""
 
-#: src/Rest/ConsentController.php:87
+#: src/Rest/ConsentController.php:98
 msgid "Invalid consent method."
 msgstr ""
 
-#: src/Rest/ConsentController.php:93
+#: src/Rest/ConsentController.php:104
 msgid "Policy version is out of date."
 msgstr ""
 
-#: src/Rest/ConsentController.php:125
+#: src/Rest/ConsentController.php:136
 msgid "Could not record consent."
 msgstr ""
 
 #. translators: %s: page URL
-#: src/Scan/Scanner.php:81
+#: src/Scan/Scanner.php:83
 #, php-format
 msgid "Could not fetch %s."
 msgstr ""
@@ -442,6 +441,10 @@ msgstr ""
 #: assets/src/admin/Agency/AgencyPanel.js:26
 #, js-format
 msgid "Remove %s"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "At least one agency user must remain."
 msgstr ""
 
 #: assets/src/admin/Agency/AgencyPanel.js:26
@@ -741,7 +744,7 @@ msgid "Embed placeholder"
 msgstr ""
 
 #: assets/src/admin/Preview/Preview.js:74
-#: assets/src/admin/Styler/StylePanel.js:185
+#: assets/src/admin/Styler/StylePanel.js:205
 msgid "Floating button"
 msgstr ""
 
@@ -840,266 +843,290 @@ msgstr ""
 msgid "Low contrast: %1$s is %2$s:1. WCAG AA needs at least 4.5:1."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:59
+#: assets/src/admin/Styler/StylePanel.js:61
 #: assets/src/admin/Wizard/LookStep.js:19
 msgid "Could not load your saved style."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:65
+#: assets/src/admin/Styler/StylePanel.js:79
 msgid "The preview styles could not be loaded, so the preview will look unstyled."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:81
+#: assets/src/admin/Styler/StylePanel.js:95
 #: assets/src/admin/Wizard/LookStep.js:37
 msgid "Couldn't find your site's colours — pick them manually"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:94
+#: assets/src/admin/Styler/StylePanel.js:108
 #: assets/src/admin/Wizard/LookStep.js:45
 #, js-format
 msgid "Matched %1$d colours from %2$s"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:108
+#: assets/src/admin/Styler/StylePanel.js:128
 msgid "Style saved."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:110
+#: assets/src/admin/Styler/StylePanel.js:130
 msgid "Could not save the style."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:118
+#: assets/src/admin/Styler/StylePanel.js:138
 msgid "Could not export."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:125
+#: assets/src/admin/Styler/StylePanel.js:145
 msgid "Style imported and saved."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:131
+#: assets/src/admin/Styler/StylePanel.js:151
 msgid "Choose a logo"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 #: assets/src/admin/ui.js:27
 msgid "Try again"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 #: assets/src/admin/Wizard/LookStep.js:50
 msgid "Layout"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Position"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Box width"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Colours"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Background"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Text"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Primary button background"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Primary button text"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Secondary button background"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Secondary button text"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Secondary button border"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Switch when on"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Overlay"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Overlay opacity"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Typography"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Font"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Font size"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Shape"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Banner corner radius"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Button corner radius"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Border width"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Shadow"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:149
+#: assets/src/admin/Styler/StylePanel.js:169
 msgid "Buttons"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:152
+#: assets/src/admin/Styler/StylePanel.js:172
 msgid "Button style"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:156
+#: assets/src/admin/Styler/StylePanel.js:176
 msgid "Solid"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:157
+#: assets/src/admin/Styler/StylePanel.js:177
 msgid "Outline"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:158
+#: assets/src/admin/Styler/StylePanel.js:178
 msgid "Pill"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:165
+#: assets/src/admin/Styler/StylePanel.js:185
 msgid "Button order"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:169
+#: assets/src/admin/Styler/StylePanel.js:189
 msgid "Reject, then Accept"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:170
+#: assets/src/admin/Styler/StylePanel.js:190
 msgid "Accept, then Reject"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:174
+#: assets/src/admin/Styler/StylePanel.js:194
 msgid "Show Preferences as a text link"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:174
+#: assets/src/admin/Styler/StylePanel.js:194
 msgid "Accept and Reject always look identical, and Reject is always shown."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:174
+#: assets/src/admin/Styler/StylePanel.js:194
 msgid "Logo"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:174
+#: assets/src/admin/Styler/StylePanel.js:194
 msgid "Change logo"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:174
+#: assets/src/admin/Styler/StylePanel.js:194
 msgid "Choose logo"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:184
+#: assets/src/admin/Styler/StylePanel.js:204
 msgid "Remove logo"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:185
+#: assets/src/admin/Styler/StylePanel.js:205
 msgid "Logo size"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:188
+#: assets/src/admin/Styler/StylePanel.js:208
 msgid "Icon"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:192
+#: assets/src/admin/Styler/StylePanel.js:212
 msgid "Cookie"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:193
+#: assets/src/admin/Styler/StylePanel.js:213
 msgid "Shield"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:194
+#: assets/src/admin/Styler/StylePanel.js:214
 msgid "Gear"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:201
+#: assets/src/admin/Styler/StylePanel.js:221
 msgid "Corner"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:205
+#: assets/src/admin/Styler/StylePanel.js:225
 msgid "Bottom left"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:206
+#: assets/src/admin/Styler/StylePanel.js:226
 msgid "Bottom right"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:230
+msgid "Behaviour"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:234
+msgid "Consent lasts for"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:235
+msgid "months"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:244
+msgid "After this time the banner asks again. Twelve months is the usual maximum."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:247
+msgid "Show the floating cookie settings button after a choice"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Visitors use it to change their mind. If you turn it off, link to the preferences from your footer or Cookie Policy page."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Presets"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 #: assets/src/admin/Wizard/LookStep.js:50
 msgid "Match my site"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "A preset changes the look only. Your logo and custom CSS stay."
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Import and export"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Export style"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Exported style JSON"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Paste style JSON"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Import"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Custom CSS"
 msgstr ""
 
-#: assets/src/admin/Styler/StylePanel.js:210
+#: assets/src/admin/Styler/StylePanel.js:254
 msgid "Save changes"
 msgstr ""
 
