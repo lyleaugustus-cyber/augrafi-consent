@@ -24,6 +24,7 @@ class Plugin {
 			static function (): void {
 				( new Log\LogTable() )->install();
 				Log\RetentionCron::schedule();
+				Access\AgencyMode::on_activation();
 			}
 		);
 		register_deactivation_hook( $plugin_file, [ Log\RetentionCron::class, 'unschedule' ] );
@@ -34,6 +35,7 @@ class Plugin {
 			}
 		);
 		add_action( 'rest_api_init', [ Rest\ConsentController::class, 'register' ] );
+		add_action( 'rest_api_init', [ Rest\AdminController::class, 'register' ] );
 		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
 	}
 }

@@ -64,4 +64,55 @@ class SettingsTest extends TestCase {
 		$this->assertSame( 4, $s['policy_version'] );
 		$this->assertSame( 'Hello', $s['texts']['title'] );
 	}
+
+	public function test_custom_rule_with_non_scalar_pattern_or_name_dropped() {
+		$s = Settings::update(
+			[
+				'custom_rules' => [
+					[ 'pattern' => [ 'x.js' ], 'category' => 'marketing', 'name' => 'A' ],
+					[ 'pattern' => 'good.js', 'category' => 'marketing', 'name' => [ 'B' ] ],
+					[ 'pattern' => 'ok.js', 'category' => 'marketing', 'name' => 'C' ],
+				],
+			]
+		);
+		$this->assertSame( [ 'ok.js' ], array_column( $s['custom_rules'], 'pattern' ) );
+	}
+
+	public function test_custom_rule_pattern_is_trimmed() {
+		$s = Settings::update( [ 'custom_rules' => [ [ 'pattern' => "  tracker.js \n", 'category' => 'analytics' ] ] ] );
+		$this->assertSame( 'tracker.js', $s['custom_rules'][0]['pattern'] );
+	}
+
+	public function test_custom_rule_pattern_shorter_than_four_chars_dropped() {
+		$s = Settings::update(
+			[
+				'custom_rules' => [
+					[ 'pattern' => 'a', 'category' => 'marketing' ],
+					[ 'pattern' => ' .js ', 'category' => 'marketing' ],
+					[ 'pattern' => 'abc', 'category' => 'marketing' ],
+					[ 'pattern' => 'abcd', 'category' => 'marketing' ],
+				],
+			]
+		);
+		$this->assertSame( [ 'abcd' ], array_column( $s['custom_rules'], 'pattern' ) );
+	}
+
+	public function test_empty_text_falls_back_to_default() {
+		$s = Settings::update( [ 'texts' => [ 'accept' => '   ', 'reject' => '', 'title' => 'Hi' ] ] );
+		$defaults = Settings::default_texts();
+		$this->assertSame( $defaults['accept'], $s['texts']['accept'] );
+		$this->assertSame( $defaults['reject'], $s['texts']['reject'] );
+		$this->assertSame( 'Hi', $s['texts']['title'] );
+	}
+
+	public function test_stored_empty_text_falls_back_to_default_on_read() {
+		$this->options['agc_settings'] = [ 'texts' => [ 'save' => '' ] ];
+		$this->assertSame( Settings::default_texts()['save'], Settings::get()['texts']['save'] );
+	}
+
+	public function test_policy_version_is_int_on_read() {
+		$this->options['agc_settings'] = [ 'policy_version' => '7' ];
+		$this->assertSame( 7, Settings::get()['policy_version'] );
+		$this->assertSame( 8, Settings::bump_policy_version() );
+	}
 }

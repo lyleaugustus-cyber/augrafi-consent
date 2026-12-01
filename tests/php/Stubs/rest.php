@@ -33,6 +33,7 @@ if ( ! class_exists( 'WP_REST_Request', false ) ) {
 		private $route;
 		private $body    = '';
 		private $headers = [];
+		private $params  = [];
 
 		public function __construct( $method = 'GET', $route = '' ) {
 			$this->method = $method;
@@ -49,6 +50,22 @@ if ( ! class_exists( 'WP_REST_Request', false ) ) {
 
 		public function get_body() {
 			return $this->body;
+		}
+
+		public function set_param( $key, $value ) {
+			$this->params[ $key ] = $value;
+		}
+
+		public function get_param( $key ) {
+			return array_key_exists( $key, $this->params ) ? $this->params[ $key ] : null;
+		}
+
+		public function get_params() {
+			return $this->params;
+		}
+
+		public function get_body_params() {
+			return [];
 		}
 
 		public function get_json_params() {

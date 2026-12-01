@@ -12,6 +12,7 @@ class Settings {
 	const REGIONS    = [ 'eu', 'za', 'us', 'other' ];
 	const MODES      = [ 'basic', 'advanced' ];
 	const CATEGORIES = [ 'necessary', 'preferences', 'analytics', 'marketing' ];
+	const MIN_PATTERN_LENGTH = 4;
 
 	/**
 	 * Default values for every setting.
@@ -76,6 +77,13 @@ class Settings {
 		$texts    = isset( $stored['texts'] ) && is_array( $stored['texts'] ) ? $stored['texts'] : [];
 
 		$merged['texts'] = array_merge( $defaults['texts'], array_intersect_key( $texts, $defaults['texts'] ) );
+		// An empty label would leave a button with no accessible name (WCAG), so empty falls back to the default.
+		foreach ( $merged['texts'] as $name => $text ) {
+			if ( ! is_string( $text ) || '' === trim( $text ) ) {
+				$merged['texts'][ $name ] = $defaults['texts'][ $name ];
+			}
+		}
+		$merged['policy_version'] = (int) $merged['policy_version'];
 		return $merged;
 	}
 
@@ -184,7 +192,8 @@ class Settings {
 				if ( is_array( $value ) ) {
 					foreach ( $value as $name => $text ) {
 						if ( array_key_exists( $name, $texts ) && is_scalar( $text ) ) {
-							$texts[ $name ] = sanitize_text_field( (string) $text );
+							$clean          = sanitize_text_field( (string) $text );
+							$texts[ $name ] = '' !== $clean ? $clean : self::default_texts()[ $name ];
 						}
 					}
 				}
@@ -206,8 +215,12 @@ class Settings {
 			if ( ! in_array( $rule['category'], self::CATEGORIES, true ) ) {
 				continue;
 			}
-			$pattern = sanitize_text_field( (string) $rule['pattern'] );
-			if ( '' === $pattern ) {
+			if ( ! is_scalar( $rule['pattern'] ) || ( isset( $rule['name'] ) && ! is_scalar( $rule['name'] ) ) ) {
+				continue;
+			}
+			$pattern = trim( sanitize_text_field( (string) $rule['pattern'] ) );
+			// A very short pattern would match almost every script URL.
+			if ( mb_strlen( $pattern, 'UTF-8' ) < self::MIN_PATTERN_LENGTH ) {
 				continue;
 			}
 			$out[] = [
