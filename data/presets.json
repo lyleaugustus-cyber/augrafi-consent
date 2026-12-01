@@ -1,0 +1,27 @@
+{
+	"minimal-light": {
+		"layout": "bar-bottom",
+		"colors": { "bg": "#ffffff", "text": "#1f2937", "link": "#1d4ed8", "primary_bg": "#1f2937", "primary_text": "#ffffff", "secondary_bg": "#ffffff", "secondary_text": "#1f2937", "secondary_border": "#6b7280", "toggle_on": "#1f2937", "overlay": "#000000" },
+		"radius_banner": 0, "radius_button": 4, "border_width": 1, "shadow": 1, "button_preset": "outline"
+	},
+	"minimal-dark": {
+		"layout": "bar-bottom",
+		"colors": { "bg": "#111827", "text": "#f3f4f6", "link": "#93c5fd", "primary_bg": "#f3f4f6", "primary_text": "#111827", "secondary_bg": "#111827", "secondary_text": "#f3f4f6", "secondary_border": "#9ca3af", "toggle_on": "#93c5fd", "overlay": "#000000" },
+		"radius_banner": 0, "radius_button": 4, "border_width": 1, "shadow": 2, "button_preset": "outline"
+	},
+	"rounded-card": {
+		"layout": "box-br", "box_width": 380,
+		"colors": { "bg": "#ffffff", "text": "#1f2937", "link": "#1d4ed8", "primary_bg": "#1d4ed8", "primary_text": "#ffffff", "secondary_bg": "#eff6ff", "secondary_text": "#1e3a8a", "secondary_border": "#1d4ed8", "toggle_on": "#1d4ed8", "overlay": "#000000" },
+		"radius_banner": 20, "radius_button": 12, "border_width": 0, "shadow": 3, "button_preset": "solid"
+	},
+	"bold-bar": {
+		"layout": "bar-top",
+		"colors": { "bg": "#111111", "text": "#ffffff", "link": "#ffd84d", "primary_bg": "#ffd84d", "primary_text": "#111111", "secondary_bg": "#111111", "secondary_text": "#ffffff", "secondary_border": "#ffffff", "toggle_on": "#ffd84d", "overlay": "#000000" },
+		"font_size": 16, "radius_banner": 0, "radius_button": 0, "border_width": 2, "shadow": 0, "button_preset": "solid"
+	},
+	"glass": {
+		"layout": "popup", "box_width": 440,
+		"colors": { "bg": "#f8fafc", "text": "#0f172a", "link": "#4338ca", "primary_bg": "#4338ca", "primary_text": "#ffffff", "secondary_bg": "#e2e8f0", "secondary_text": "#0f172a", "secondary_border": "#64748b", "toggle_on": "#4338ca", "overlay": "#0f172a" },
+		"overlay_opacity": 0.6, "radius_banner": 24, "radius_button": 32, "border_width": 1, "shadow": 2, "button_preset": "pill"
+	}
+}

@@ -1,0 +1,1369 @@
+# Copyright (C) 2026 Augrafi
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Augrafi Consent 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/augrafi-consent\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-01T12:15:22+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: augrafi-consent\n"
+
+#. Plugin Name of the plugin
+#: augrafi-consent.php:3
+#: src/Admin/Menu.php:57
+#: src/Admin/Menu.php:59
+msgid "Augrafi Consent"
+msgstr ""
+
+#. Description of the plugin
+#: augrafi-consent.php:4
+msgid "Cookie consent banner, script blocking and consent logs for WordPress."
+msgstr ""
+
+#. Author of the plugin
+#: augrafi-consent.php:8
+msgid "Augrafi"
+msgstr ""
+
+#: src/Admin/Menu.php:32
+#: assets/src/admin/App.js:14
+msgid "Dashboard"
+msgstr ""
+
+#: src/Admin/Menu.php:33
+#: assets/src/admin/App.js:15
+msgid "Setup wizard"
+msgstr ""
+
+#: src/Admin/Menu.php:34
+#: assets/src/admin/App.js:16
+msgid "Style"
+msgstr ""
+
+#: src/Admin/Menu.php:35
+#: assets/src/admin/App.js:17
+msgid "Banner text"
+msgstr ""
+
+#: src/Admin/Menu.php:36
+#: assets/src/admin/App.js:18
+#: assets/src/admin/Wizard/Wizard.js:84
+msgid "Consent log"
+msgstr ""
+
+#: src/Admin/Menu.php:39
+#: assets/src/admin/Advanced/AdvancedPanel.js:71
+#: assets/src/admin/App.js:19
+msgid "Advanced"
+msgstr ""
+
+#: src/Admin/Menu.php:43
+#: assets/src/admin/App.js:20
+msgid "Agency"
+msgstr ""
+
+#: src/Divi/PreferencesLinkModule.php:21
+msgid "Cookie Preferences Link"
+msgstr ""
+
+#: src/Divi/PreferencesLinkModule.php:27
+msgid "Link text"
+msgstr ""
+
+#: src/Divi/PreferencesLinkModule.php:33
+msgid "Alignment"
+msgstr ""
+
+#: src/Divi/PreferencesLinkModule.php:44
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Link"
+msgstr ""
+
+#: src/Frontend/Assets.php:145
+#: src/Frontend/Shortcodes.php:54
+#: assets/src/admin/ui.js:32
+msgid "Necessary"
+msgstr ""
+
+#: src/Frontend/Assets.php:146
+#: src/Frontend/Shortcodes.php:55
+#: src/Settings/Settings.php:55
+#: assets/src/admin/Preview/Preview.js:72
+#: assets/src/admin/ui.js:33
+msgid "Preferences"
+msgstr ""
+
+#: src/Frontend/Assets.php:147
+#: src/Frontend/Shortcodes.php:56
+#: assets/src/admin/ui.js:34
+msgid "Analytics"
+msgstr ""
+
+#: src/Frontend/Assets.php:148
+#: src/Frontend/Shortcodes.php:57
+#: assets/src/admin/ui.js:35
+msgid "Marketing"
+msgstr ""
+
+#: src/Frontend/Assets.php:149
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Always on"
+msgstr ""
+
+#: src/Frontend/Assets.php:150
+msgid "Cookie settings"
+msgstr ""
+
+#: src/Frontend/Assets.php:151
+msgid "Close"
+msgstr ""
+
+#: src/Frontend/Assets.php:152
+msgid "Your consent ID"
+msgstr ""
+
+#: src/Frontend/Assets.php:153
+msgid "Your browser's Global Privacy Control signal is on, so marketing is off unless you turn it on here."
+msgstr ""
+
+#: src/Frontend/Assets.php:154
+msgid "Show services in {name}"
+msgstr ""
+
+#: src/Frontend/Assets.php:155
+#: src/Frontend/Shortcodes.php:75
+#: src/Frontend/Shortcodes.php:81
+msgid "Privacy policy"
+msgstr ""
+
+#: src/Frontend/Assets.php:156
+msgid "Always allow {name}"
+msgstr ""
+
+#: src/Frontend/Assets.php:157
+msgid "Consent by Augrafi"
+msgstr ""
+
+#: src/Frontend/Shortcodes.php:75
+msgid "Service"
+msgstr ""
+
+#: src/Frontend/Shortcodes.php:75
+msgid "Purpose"
+msgstr ""
+
+#: src/Frontend/Shortcodes.php:75
+msgid "Cookies"
+msgstr ""
+
+#: src/Rest/AdminController.php:158
+msgid "At least one agency user who can manage options must remain."
+msgstr ""
+
+#: src/Rest/AdminController.php:193
+#: src/Style/StyleSettings.php:129
+#: assets/src/admin/Styler/StylePanel.js:147
+msgid "This is not a valid style export."
+msgstr ""
+
+#: src/Rest/AdminController.php:381
+#: src/Rest/AdminController.php:386
+msgid "Agency control cannot be claimed."
+msgstr ""
+
+#: src/Rest/AdminController.php:406
+msgid "Cookie Policy"
+msgstr ""
+
+#: src/Rest/AdminController.php:413
+#: assets/src/admin/Wizard/BusinessStep.js:23
+msgid "The page could not be created."
+msgstr ""
+
+#. translators: %s: parameter name
+#: src/Rest/AdminController.php:507
+#, php-format
+msgid "Parameter %s must be a date in YYYY-MM-DD format."
+msgstr ""
+
+#: src/Rest/AdminController.php:515
+msgid "Unknown consent method."
+msgstr ""
+
+#: src/Rest/AdminController.php:538
+msgid "Page must be 1 or higher."
+msgstr ""
+
+#: src/Rest/ConsentController.php:68
+msgid "Too many requests."
+msgstr ""
+
+#: src/Rest/ConsentController.php:79
+msgid "Request body too large."
+msgstr ""
+
+#: src/Rest/ConsentController.php:88
+#: src/Rest/ConsentController.php:108
+msgid "Invalid request body."
+msgstr ""
+
+#: src/Rest/ConsentController.php:93
+msgid "Invalid consent id."
+msgstr ""
+
+#: src/Rest/ConsentController.php:98
+msgid "Invalid consent method."
+msgstr ""
+
+#: src/Rest/ConsentController.php:104
+msgid "Policy version is out of date."
+msgstr ""
+
+#: src/Rest/ConsentController.php:136
+msgid "Could not record consent."
+msgstr ""
+
+#. translators: %s: page URL
+#: src/Scan/Scanner.php:83
+#, php-format
+msgid "Could not fetch %s."
+msgstr ""
+
+#: src/Settings/Settings.php:51
+msgid "We value your privacy"
+msgstr ""
+
+#: src/Settings/Settings.php:52
+msgid "We use cookies to run this site, understand how it is used and, with your permission, to show relevant content. You can accept all, reject all or choose."
+msgstr ""
+
+#: src/Settings/Settings.php:53
+#: assets/src/admin/Log/LogPanel.js:7
+msgid "Accept all"
+msgstr ""
+
+#: src/Settings/Settings.php:54
+#: assets/src/admin/Log/LogPanel.js:8
+msgid "Reject all"
+msgstr ""
+
+#: src/Settings/Settings.php:56
+msgid "Save choices"
+msgstr ""
+
+#: src/Settings/Settings.php:57
+msgid "Needed for the site to work. These are always on."
+msgstr ""
+
+#: src/Settings/Settings.php:58
+msgid "Remember your settings, such as language or region."
+msgstr ""
+
+#: src/Settings/Settings.php:59
+msgid "Help us understand how visitors use the site."
+msgstr ""
+
+#: src/Settings/Settings.php:60
+msgid "Used to show you relevant ads and measure campaigns."
+msgstr ""
+
+#: src/Settings/Settings.php:61
+msgid "This content needs your consent to load."
+msgstr ""
+
+#: src/Settings/Settings.php:62
+msgid "Allow and load"
+msgstr ""
+
+#: src/Settings/Settings.php:63
+msgid "Do not sell or share my personal information"
+msgstr ""
+
+#: src/Style/StyleSettings.php:86
+msgid "Minimal light"
+msgstr ""
+
+#: src/Style/StyleSettings.php:87
+msgid "Minimal dark"
+msgstr ""
+
+#: src/Style/StyleSettings.php:88
+msgid "Rounded card"
+msgstr ""
+
+#: src/Style/StyleSettings.php:89
+msgid "Bold bar"
+msgstr ""
+
+#: src/Style/StyleSettings.php:90
+msgid "Glass"
+msgstr ""
+
+#: src/Style/StyleSettings.php:132
+msgid "The style export has no style data."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:54
+#: assets/src/admin/Log/LogPanel.js:44
+#: assets/src/admin/Texts/TextsPanel.js:35
+msgid "Saved."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:56
+#: assets/src/admin/Agency/AgencyPanel.js:22
+#: assets/src/admin/Log/LogPanel.js:46
+msgid "Could not save."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Custom blocking rules"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Block a script or embed that is not in the built-in list. The pattern is part of its web address or a keyword in its code (at least 4 characters)."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Custom tools are numbered in the order of this list (custom-0, custom-1, and so on). When you delete a rule, the ids shift up for every rule below it, so check any reclassification you made for a custom rule afterwards."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+#, js-format
+msgid "Pattern %d"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+#, js-format
+msgid "Category %d"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+#, js-format
+msgid "Name %d"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+#, js-format
+msgid "Remove rule %d"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "Remove"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Add rule"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Treat a service as necessary"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:60
+msgid "Use this when blocking a service breaks the site, for example a contact form that needs reCAPTCHA. Necessary services always load and are shown as always on."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:62
+#, js-format
+msgid "Treat %s as necessary"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:62
+#, js-format
+msgid "Reason for %s"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:63
+#: assets/src/admin/Advanced/AdvancedPanel.js:66
+msgid "Google Consent Mode"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:70
+msgid "Basic (recommended)"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Basic: Google tags are blocked until the visitor agrees. Advanced: Google tags load straight away in a denied state and send cookieless pings until the visitor agrees. Advanced is a choice for the site owner; Basic is the safer reading of the law."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Other settings"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Do not show the banner to logged-in administrators"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Careful: administrators then do not see what visitors see."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Show a small “Consent by Augrafi” credit link"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Delete all plugin data when the plugin is deleted"
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Careful: this also deletes the consent log, which is your proof of consent."
+msgstr ""
+
+#: assets/src/admin/Advanced/AdvancedPanel.js:75
+msgid "Save advanced settings"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:16
+#, js-format
+msgid "User #%d"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "Agency mode"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "When on, client administrators do not see custom rules, necessary overrides, Consent Mode, custom CSS, the admin banner switch, or this screen."
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "Agency users"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "At least one agency user must remain."
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+msgid "Add an administrator"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:26
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Choose…"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:37
+msgid "Add agency user"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:38
+msgid "Claim log"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:38
+#, js-format
+msgid "%1$s claimed agency control on %2$s"
+msgstr ""
+
+#: assets/src/admin/Agency/AgencyPanel.js:38
+msgid "Nobody has claimed agency control."
+msgstr ""
+
+#: assets/src/admin/App.js:34
+#: assets/src/admin/App.js:36
+msgid "This screen is for the agency that set up the site."
+msgstr ""
+
+#: assets/src/admin/App.js:53
+msgid "Agency control could not be claimed."
+msgstr ""
+
+#: assets/src/admin/App.js:56
+msgid "Could not load the plugin data. Reload the page to try again."
+msgstr ""
+
+#: assets/src/admin/App.js:56
+#: assets/src/admin/Dashboard/Dashboard.js:66
+#: assets/src/admin/Log/LogPanel.js:49
+#: assets/src/admin/ui.js:29
+msgid "Loading…"
+msgstr ""
+
+#: assets/src/admin/App.js:56
+msgid "No agency administrator is left on this site. You can take over agency control so the advanced settings stay manageable."
+msgstr ""
+
+#: assets/src/admin/App.js:56
+msgid "Claim agency control"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:7
+msgid "Accepted all"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:8
+msgid "Rejected all"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:9
+msgid "Chose for themselves"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:10
+msgid "Sent a privacy signal"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:11
+#: assets/src/admin/Log/LogPanel.js:11
+msgid "Allowed an embed"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:34
+msgid "Could not change the banner."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:38
+msgid "Every visitor will be asked for their cookie choices again. Continue?"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:45
+msgid "Everyone will be asked again."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:47
+msgid "Could not update the policy version."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:58
+msgid "Could not scan your site. Try again in a moment."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:58
+#, js-format
+msgid "Found %1$d tools: %2$s"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:61
+msgid "Could not scan your site."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Your cookie banner is not set up yet."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Start setup"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+#, js-format
+msgid "%s is also active. Deactivate %s to avoid double banners."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Status"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "The banner is on and visitors can see it."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "The banner is off. Visitors do not see it."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Show the cookie banner"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Run the setup wizard again"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Last 30 days"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Could not load the consent counts."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "See the consent log"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+#: assets/src/admin/Wizard/Wizard.js:14
+msgid "Your tools"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Check your site for trackers and embeds that need consent."
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Re-scan your site"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Ask everyone again"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+#, js-format
+msgid "Policy version: %d"
+msgstr ""
+
+#: assets/src/admin/Dashboard/Dashboard.js:66
+msgid "Use this after you change what your site does with cookies. Every visitor sees the banner again."
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:9
+msgid "Custom choice"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:10
+msgid "Browser privacy signal"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:28
+msgid "Could not load the consent log."
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Filter the log"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "From"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "To"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Method"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Any method"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Consent ID"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "A visitor can find their ID in the cookie preferences window."
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Apply filters"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Export CSV"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Date"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Privacy signal"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Page"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Browser"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Yes"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "No"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "No consent records match these filters."
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Previous page"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+#, js-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Next page"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Retention"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Keep log entries for (months)"
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Older entries are deleted automatically every day."
+msgstr ""
+
+#: assets/src/admin/Log/LogPanel.js:49
+msgid "Save retention"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:43
+msgid "Your page"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:44
+msgid "This is how the banner sits on top of your site."
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:71
+msgid "Banner"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:73
+msgid "Embed placeholder"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:74
+#: assets/src/admin/Styler/StylePanel.js:205
+msgid "Floating button"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "Preview"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "Desktop"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "Mobile (approximate)"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "Reset preview"
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "Mobile only narrows the frame; the phone-specific CSS rules follow your real screen width. "
+msgstr ""
+
+#: assets/src/admin/Preview/Preview.js:76
+msgid "The preview is interactive but nothing you click is saved or logged."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:10
+#: assets/src/admin/Wizard/LookStep.js:9
+msgid "Bar at bottom"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:11
+msgid "Bar at top"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:12
+#: assets/src/admin/Wizard/LookStep.js:10
+msgid "Box bottom left"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:13
+msgid "Box bottom right"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:14
+msgid "Box top left"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:15
+msgid "Box top right"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:16
+msgid "Popup"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:19
+msgid "Same as my theme"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:20
+msgid "System sans-serif"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:21
+msgid "Serif"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:22
+msgid "Arial"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:23
+msgid "Monospace"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:26
+msgid "text on background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:27
+msgid "link on background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:28
+msgid "main button text on its background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:29
+msgid "Preferences button text on its background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:36
+#, js-format
+msgid "Low contrast: %1$s is %2$s:1. WCAG AA needs at least 4.5:1."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:61
+#: assets/src/admin/Wizard/LookStep.js:19
+msgid "Could not load your saved style."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:79
+msgid "The preview styles could not be loaded, so the preview will look unstyled."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:95
+#: assets/src/admin/Wizard/LookStep.js:37
+msgid "Couldn't find your site's colours — pick them manually"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:108
+#: assets/src/admin/Wizard/LookStep.js:45
+#, js-format
+msgid "Matched %1$d colours from %2$s"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:128
+msgid "Style saved."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:130
+msgid "Could not save the style."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:138
+msgid "Could not export."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:145
+msgid "Style imported and saved."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:151
+msgid "Choose a logo"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+#: assets/src/admin/ui.js:27
+msgid "Try again"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+#: assets/src/admin/Wizard/LookStep.js:50
+msgid "Layout"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Position"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Box width"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Colours"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Text"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Primary button background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Primary button text"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Secondary button background"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Secondary button text"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Secondary button border"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Switch when on"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Overlay"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Overlay opacity"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Typography"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Font"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Font size"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Shape"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Banner corner radius"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Button corner radius"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Border width"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Shadow"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:169
+msgid "Buttons"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:172
+msgid "Button style"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:176
+msgid "Solid"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:177
+msgid "Outline"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:178
+msgid "Pill"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:185
+msgid "Button order"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:189
+msgid "Reject, then Accept"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:190
+msgid "Accept, then Reject"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:194
+msgid "Show Preferences as a text link"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:194
+msgid "Accept and Reject always look identical, and Reject is always shown."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:194
+msgid "Logo"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:194
+msgid "Change logo"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:194
+msgid "Choose logo"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:204
+msgid "Remove logo"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:205
+msgid "Logo size"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:208
+msgid "Icon"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:212
+msgid "Cookie"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:213
+msgid "Shield"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:214
+msgid "Gear"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:221
+msgid "Corner"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:225
+msgid "Bottom left"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:226
+msgid "Bottom right"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:230
+msgid "Behaviour"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:234
+msgid "Consent lasts for"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:235
+msgid "months"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:244
+msgid "After this time the banner asks again. Twelve months is the usual maximum."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:247
+msgid "Show the floating cookie settings button after a choice"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Visitors use it to change their mind. If you turn it off, link to the preferences from your footer or Cookie Policy page."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Presets"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+#: assets/src/admin/Wizard/LookStep.js:50
+msgid "Match my site"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "A preset changes the look only. Your logo and custom CSS stay."
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Import and export"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Export style"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Exported style JSON"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Paste style JSON"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Import"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Custom CSS"
+msgstr ""
+
+#: assets/src/admin/Styler/StylePanel.js:254
+msgid "Save changes"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:7
+msgid "Title"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:8
+msgid "Message"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:9
+msgid "Accept button"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:10
+msgid "Reject button"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:11
+msgid "Preferences button"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:12
+msgid "Save choices button"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:13
+msgid "Necessary cookies description"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:14
+msgid "Preferences cookies description"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:15
+msgid "Analytics cookies description"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:16
+msgid "Marketing cookies description"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:17
+msgid "Blocked content message"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:18
+msgid "Blocked content button"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:19
+msgid "Do not sell link"
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:37
+msgid "Could not save the text."
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:41
+msgid "These are the words visitors see. Leave a field empty to use the default."
+msgstr ""
+
+#: assets/src/admin/Texts/TextsPanel.js:49
+msgid "Save text"
+msgstr ""
+
+#: assets/src/admin/ui.js:20
+msgid "Could not load your settings."
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Company name"
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Contact email"
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Privacy policy page"
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "None yet"
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Create a Cookie Policy page"
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Makes a draft page with a list of the cookies and tools on your site. You can edit and publish it when you are ready."
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "The draft page is ready."
+msgstr ""
+
+#: assets/src/admin/Wizard/BusinessStep.js:26
+msgid "Edit the Cookie Policy page"
+msgstr ""
+
+#: assets/src/admin/Wizard/LookStep.js:11
+msgid "Centre popup"
+msgstr ""
+
+#: assets/src/admin/Wizard/LookStep.js:50
+msgid "Or start from a look:"
+msgstr ""
+
+#: assets/src/admin/Wizard/LookStep.js:50
+msgid "Open the full style page for every colour and option"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:51
+msgid "Scanning your site for cookies and trackers. This can take a minute…"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "We could not scan your site just now, so your list of tools stays as it is. You can try again or add tools by hand."
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Some pages could not be scanned, so this list may be incomplete."
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "No tools that need consent were found."
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Untick anything that is wrong. Visitors only see the tools that stay ticked. Tools we didn’t find stay blocked until a visitor accepts that category."
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "found on 1 page"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+#, js-format
+msgid "found on %d pages"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Add a tool we didn’t find"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Add tool"
+msgstr ""
+
+#: assets/src/admin/Wizard/ToolsStep.js:69
+msgid "Scan again"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:6
+msgid "EU and UK"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:7
+msgid "South Africa"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:8
+msgid "California / USA"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:9
+msgid "Somewhere else"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:15
+msgid "Where are your visitors?"
+msgstr ""
+
+#: assets/src/admin/Wizard/VisitorsStep.js:15
+msgid "Tick every place. This switches on the right links, for example the Do Not Sell link for California. Everyone gets the same careful opt-in banner."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:11
+msgid "Welcome"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:12
+msgid "Your visitors"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:13
+msgid "Your business"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:15
+msgid "Your look"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:16
+msgid "Done"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:44
+msgid "Could not save this step. Try again."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:61
+msgid "Could not finish the setup."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:69
+msgid "This quick setup gets your cookie banner ready in a few minutes. We will ask where your visitors are, a few details about your business, check which tools your site uses, and pick a look. The banner stays off until you finish."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:84
+msgid "All done. The cookie banner is now on."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:84
+msgid "Style the banner"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:84
+msgid "That is everything. Turn the banner on when you are ready; you can change anything later."
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:86
+#, js-format
+msgid "Step %1$d of %2$d"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:86
+msgid "Back"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:86
+msgid "Next"
+msgstr ""
+
+#: assets/src/admin/Wizard/Wizard.js:86
+msgid "Finish and turn the banner on"
+msgstr ""

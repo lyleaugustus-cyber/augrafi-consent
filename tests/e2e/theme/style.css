@@ -1,0 +1,9 @@
+/*
+Theme Name: AGC E2E
+Description: Minimal classic theme for the Augrafi Consent end-to-end suite.
+Version: 1.0
+Text Domain: agc-e2e
+*/
+body { font-family: sans-serif; background: #fff; color: #111; margin: 0; }
+main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+a { color: #0b4f9c; }

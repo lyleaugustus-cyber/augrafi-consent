@@ -1,0 +1,33 @@
+{
+    "name": "augrafi/consent",
+    "description": "Augrafi Consent - cookie consent plugin for WordPress",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "yahnis-elsts/plugin-update-checker": "^5"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "phpunit/phpunit": "^9.6",
+        "roots/wordpress-no-content": "^7.1",
+        "wp-cli/wp-cli-bundle": "^2",
+        "yoast/phpunit-polyfills": "^2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Augrafi\\Consent\\": "src/"
+        },
+        "files": [
+            "src/functions.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Augrafi\\Consent\\Tests\\": "tests/php/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
