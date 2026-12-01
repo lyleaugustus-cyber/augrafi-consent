@@ -25,6 +25,11 @@ class AdminControllerTest extends TestCase {
 	protected function set_up() {
 		parent::set_up();
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		Functions\when( 'is_plugin_active' )->alias(
+			static function ( $file ) {
+				return 'cookiebot/cookiebot.php' === $file;
+			}
+		);
 		Functions\when( 'get_current_user_id' )->alias( function () { return $this->user; } );
 		Functions\when( 'current_user_can' )->alias(
 			function ( $cap ) {
@@ -246,10 +251,37 @@ class AdminControllerTest extends TestCase {
 		$this->assertSame( 2, Settings::get()['policy_version'] );
 	}
 
+	public function test_scan_route_registered_with_manage_permission() {
+		AdminController::register_scan_route();
+		$this->assertArrayHasKey( '/scan', $this->routes );
+		$this->assertSame( 'POST', $this->routes['/scan'][0]['methods'] );
+		$this->assertSame( [ AdminController::class, 'can_manage' ], $this->routes['/scan'][0]['permission_callback'] );
+	}
+
+	public function test_scan_returns_found_errors_and_service_metadata() {
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		Functions\when( 'get_posts' )->justReturn( [] );
+		Functions\when( 'wp_generate_password' )->justReturn( 'tok' );
+		Functions\when( 'set_transient' )->justReturn( true );
+		Functions\when( 'delete_transient' )->justReturn( true );
+		Functions\when( 'add_query_arg' )->alias( static function ( $a, $u ) { return $u . '?' . http_build_query( $a ); } );
+		Functions\when( 'wp_remote_get' )->justReturn( [ 'response' => [ 'code' => 200 ], 'body' => file_get_contents( dirname( __DIR__ ) . '/fixtures/ga4.html' ) ] );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->alias( static function ( $r ) { return $r['body']; } );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+
+		$data = $this->controller->scan( $this->request() )->get_data();
+		$this->assertSame( [], $data['errors'] );
+		$this->assertArrayHasKey( 'ga4', $data['found'] );
+		$this->assertSame( 'ga4', $data['services'][0]['id'] );
+		$this->assertSame( [ 'id', 'name', 'category' ], array_keys( $data['services'][0] ) );
+	}
+
 	public function test_me() {
-		$this->assertSame( [ 'agency' => true, 'agency_mode' => true, 'can_claim' => false ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
+		$this->assertSame( [ 'agency' => true, 'agency_mode' => true, 'can_claim' => false, 'conflicts' => [ 'Cookiebot' ] ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
 		$this->user = 2;
-		$this->assertSame( [ 'agency' => false, 'agency_mode' => true, 'can_claim' => false ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
+		$this->assertSame( [ 'agency' => false, 'agency_mode' => true, 'can_claim' => false, 'conflicts' => [ 'Cookiebot' ] ], $this->controller->me( $this->request( [], 'GET' ) )->get_data() );
 	}
 
 	public function test_claim_only_when_no_agency_admin_left() {

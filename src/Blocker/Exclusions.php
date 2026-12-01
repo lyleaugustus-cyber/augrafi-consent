@@ -20,6 +20,9 @@ class Exclusions {
 	const DIVI_BUILDER_VARS = [ 'et_fb', 'et_bfb', 'et_pb_preview', 'et_block_layout_preview' ];
 
 	public static function should_rewrite(): bool {
+		if ( self::is_scan_request() ) {
+			return false;
+		}
 		$settings = Settings::get();
 
 		if ( empty( $settings['enabled'] ) ) {
@@ -38,6 +41,18 @@ class Exclusions {
 			return false;
 		}
 		return self::is_html_response();
+	}
+
+	/** True for the site scanner's own request: both params present and the token matches the stored one. */
+	private static function is_scan_request(): bool {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- possession of the one-run secret token is the authorisation.
+		if ( ! isset( $_GET['agc_scan'], $_GET['agc_scan_token'] ) || ! is_string( $_GET['agc_scan_token'] ) ) {
+			return false;
+		}
+		$given = $_GET['agc_scan_token'];
+		// phpcs:enable
+		$stored = get_transient( 'agc_scan_token' );
+		return is_string( $stored ) && '' !== $stored && hash_equals( $stored, $given );
 	}
 
 	private static function is_divi_builder(): bool {

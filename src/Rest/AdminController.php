@@ -2,7 +2,9 @@
 namespace Augrafi\Consent\Rest;
 
 use Augrafi\Consent\Access\AgencyMode;
+use Augrafi\Consent\Conflicts\ConflictDetector;
 use Augrafi\Consent\Log\LogRepository;
+use Augrafi\Consent\Scan\Scanner;
 use Augrafi\Consent\Services\ServiceLibrary;
 use Augrafi\Consent\Settings\Settings;
 use Augrafi\Consent\Style\StyleSettings;
@@ -74,6 +76,24 @@ class AdminController {
 			}
 		}
 		do_action( 'agc_register_admin_routes', self::NAMESPACE_ );
+	}
+
+	/**
+	 * Hook on agc_register_admin_routes.
+	 */
+	public static function register_scan_route(): void {
+		register_rest_route(
+			self::NAMESPACE_,
+			'/scan',
+			[
+				'methods'             => 'POST',
+				'permission_callback' => [ self::class, 'can_manage' ],
+				'callback'            => static function ( $request ) {
+					global $wpdb;
+					return ( new self( new LogRepository( $wpdb ) ) )->scan( $request );
+				},
+			]
+		);
 	}
 
 	// Settings --------------------------------------------------------------------
@@ -170,6 +190,26 @@ class AdminController {
 			];
 		}
 		return new \WP_REST_Response( $out, 200 );
+	}
+
+	// Scan ------------------------------------------------------------------------
+
+	public function scan( $request ) {
+		$library  = new ServiceLibrary( Settings::get() );
+		$result   = ( new Scanner( $library ) )->run();
+		$services = [];
+		foreach ( array_keys( $result['found'] ) as $id ) {
+			$service = $library->get( (string) $id );
+			if ( $service ) {
+				$services[] = [
+					'id'       => $service->id,
+					'name'     => $service->name,
+					'category' => $library->effective_category( $service->id ),
+				];
+			}
+		}
+		$result['services'] = $services;
+		return new \WP_REST_Response( $result, 200 );
 	}
 
 	// Log -------------------------------------------------------------------------
@@ -292,6 +332,7 @@ class AdminController {
 			'agency'      => AgencyMode::is_agency_user( $this->user() ),
 			'agency_mode' => (bool) Settings::get()['agency_mode'],
 			'can_claim'   => AgencyMode::can_claim(),
+			'conflicts'   => ConflictDetector::active(),
 		];
 	}
 
