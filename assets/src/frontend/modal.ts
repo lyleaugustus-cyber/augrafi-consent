@@ -15,11 +15,13 @@ const isOn = (b: Element): boolean => b.getAttribute('aria-checked') === 'true';
  * Preferences dialog: a switch per category with an expandable switch per service.
  * Esc, the close button and the overlay close it without recording anything.
  * Only Save calls onSave, with every optional service's on/off value.
+ * With `opts.dns` the marketing switches start off whatever was stored.
  */
 export function openModal(
 	cfg: AgcConfig,
 	state: ConsentState | null,
-	onSave: (choices: Record<string, boolean>) => void
+	onSave: (choices: Record<string, boolean>) => void,
+	opts: { dns?: boolean } = {}
 ): void {
 	if (document.querySelector('.agc-modal')) {
 		return;
@@ -45,13 +47,15 @@ export function openModal(
 		const nameId = uid('agc-cat');
 		const listId = uid('agc-services');
 		const catName = t(cfg, 'cat_' + cat);
-		const catSwitch = sw(nameId, locked || (list.length > 0 && list.every((s) => !!state && !!state.s[s.id])), locked, {
+		// "Do not sell or share" opens with marketing off; nothing is saved until the visitor saves.
+		const forcedOff = !!opts.dns && cat === 'marketing';
+		const catSwitch = sw(nameId, locked || (!forcedOff && list.length > 0 && list.every((s) => !!state && !!state.s[s.id])), locked, {
 			'data-category': cat,
 		});
 
 		const items = list.map((s) => {
 			const sid = uid('agc-svc');
-			const b = sw(sid, locked || !!(state && state.s[s.id]), locked, { 'data-service': s.id });
+			const b = sw(sid, locked || (!forcedOff && !!(state && state.s[s.id])), locked, { 'data-service': s.id });
 			serviceSwitches.push(b);
 			b.addEventListener('click', () => {
 				setSwitch(b, !isOn(b));

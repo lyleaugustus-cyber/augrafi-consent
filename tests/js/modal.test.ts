@@ -123,4 +123,14 @@ describe('modal', () => {
 		openModal(makeCfg(), null, () => {});
 		expect(document.querySelectorAll('[role="dialog"]').length).toBe(1);
 	});
+
+	it('dns option opens with marketing off even when it was on, and saves nothing by itself', () => {
+		const onSave = vi.fn();
+		openModal(makeCfg(), state({ ga4: true, hotjar: true, youtube: true, vimeo: true }), onSave, { dns: true });
+		expect(catSw('marketing').getAttribute('aria-checked')).toBe('false');
+		expect(sw('youtube').getAttribute('aria-checked')).toBe('false');
+		expect(sw('vimeo').getAttribute('aria-checked')).toBe('false');
+		expect(catSw('analytics').getAttribute('aria-checked')).toBe('true');
+		expect(onSave).not.toHaveBeenCalled();
+	});
 });

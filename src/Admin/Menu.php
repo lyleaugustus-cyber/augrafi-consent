@@ -84,6 +84,12 @@ class Menu {
 			'page'           => self::$hooks[ $hook ],
 			'frontendCssUrl' => $base . 'frontend.css?ver=' . AGC_VERSION,
 			'logoUrl'        => $logo ? (string) $logo : '',
+			'exportUrl'      => rest_url( 'agc/v1/log/export' ),
+			'pageUrls'       => [
+				'wizard' => admin_url( 'admin.php?page=agc-wizard' ),
+				'style'  => admin_url( 'admin.php?page=agc-style' ),
+				'log'    => admin_url( 'admin.php?page=agc-log' ),
+			],
 		];
 		wp_add_inline_script( self::HANDLE, 'window.agcAdmin=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 	}

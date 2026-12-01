@@ -147,4 +147,24 @@ describe('[data-agc-open] links', () => {
 		a.click();
 		expect(document.querySelectorAll('.agc-modal').length).toBe(1);
 	});
+
+	it('menu links and the dns opener open the preferences; dns starts with marketing off', () => {
+		const cfg = makeCfg();
+		const cfgState = { id: 'i', v: 1, t: Math.floor(Date.now() / 1000), s: { 'cookie-law': true, ga4: true, hotjar: true, youtube: true, vimeo: true }, m: 'accept_all' as const, gpc: false, am: [] };
+		writeConsent(cfgState, cfg);
+		boot(cfg);
+		document.body.insertAdjacentHTML('beforeend', '<a id="m1" href="#agc-preferences">Prefs</a><a id="m2" href="#agc-do-not-sell">DNS</a><a id="m3" href="#" data-agc-open="dns">DNS2</a>');
+
+		(document.getElementById('m1') as HTMLElement).click();
+		expect(document.querySelector('.agc-modal')).toBeTruthy();
+		expect(document.querySelector('[data-category="marketing"]')!.getAttribute('aria-checked')).toBe('true');
+		document.querySelector('.agc-modal')!.remove();
+
+		(document.getElementById('m2') as HTMLElement).click();
+		expect(document.querySelector('[data-category="marketing"]')!.getAttribute('aria-checked')).toBe('false');
+		document.querySelector('.agc-modal')!.remove();
+
+		(document.getElementById('m3') as HTMLElement).click();
+		expect(document.querySelector('[data-category="marketing"]')!.getAttribute('aria-checked')).toBe('false');
+	});
 });

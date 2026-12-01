@@ -24,8 +24,11 @@ interface Window {
 		page: string;
 		frontendCssUrl: string;
 		logoUrl: string;
+		exportUrl?: string;
+		pageUrls?: Record<string, string>;
 	};
 	wp?: {
+		apiFetch?: { nonceMiddleware?: { nonce?: string } };
 		media?: (options: Record<string, unknown>) => {
 			on: (event: string, cb: () => void) => void;
 			open: () => void;

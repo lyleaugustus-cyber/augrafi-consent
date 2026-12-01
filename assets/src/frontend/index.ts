@@ -18,11 +18,11 @@ export function boot(cfg: AgcConfig): void {
 	// Read the live state on every call: the guard outlives each choice.
 	const allowed = (id: string): boolean => hasConsent(state, id, cfg);
 
-	const showFloating = (): void => mountFloating(cfg, openPrefs);
+	const showFloating = (): void => mountFloating(cfg, () => openPrefs());
 	const placeholders = (): void => mountPlaceholders(cfg, allowed, onEmbedAllow);
 
-	function openPrefs(): void {
-		openModal(cfg, state, (choices) => choose('custom', choices, true));
+	function openPrefs(dns = false): void {
+		openModal(cfg, state, (choices) => choose('custom', choices, true), { dns });
 	}
 
 	function choose(method: Method, choices: Record<string, boolean> = {}, fromUi = false): void {
@@ -51,18 +51,20 @@ export function boot(cfg: AgcConfig): void {
 
 	guard?.stop();
 	guard = startGuard(cfg, allowed);
-	// Any [data-agc-open] element (the preferences shortcode, Divi module, a menu link) reopens the preferences.
+	// Any [data-agc-open] element (the preferences shortcode, Divi module) or menu link (#agc-preferences, #agc-do-not-sell) reopens the preferences.
 	if (openLinkHandler) {
 		document.removeEventListener('click', openLinkHandler);
 	}
 	openLinkHandler = (e: MouseEvent): void => {
-		if ((e.target as Element | null)?.closest?.('[data-agc-open]')) {
+		const target = e.target as Element | null;
+		const opener = target?.closest?.('[data-agc-open], a[href="#agc-preferences"], a[href="#agc-do-not-sell"]');
+		if (opener) {
 			e.preventDefault();
-			openPrefs();
+			openPrefs(opener.getAttribute('data-agc-open') === 'dns' || opener.getAttribute('href') === '#agc-do-not-sell');
 		}
 	};
 	document.addEventListener('click', openLinkHandler);
-	installApi(cfg, () => state, openPrefs);
+	installApi(cfg, () => state, () => openPrefs());
 
 	if (state) {
 		activate(allowed);
@@ -70,7 +72,7 @@ export function boot(cfg: AgcConfig): void {
 		placeholders();
 		showFloating();
 	} else {
-		mountBanner(cfg, (m) => choose(m, {}, true), openPrefs);
+		mountBanner(cfg, (m) => choose(m, {}, true), () => openPrefs());
 		placeholders();
 	}
 }
