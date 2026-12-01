@@ -38,5 +38,7 @@ class Plugin {
 		add_action( 'rest_api_init', [ Rest\AdminController::class, 'register' ] );
 		add_action( 'agc_register_admin_routes', [ Rest\AdminController::class, 'register_scan_route' ] );
 		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
+
+		Admin\Menu::init();
 	}
 }

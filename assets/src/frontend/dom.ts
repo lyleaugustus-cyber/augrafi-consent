@@ -50,6 +50,9 @@ export function focusables(root: HTMLElement): HTMLElement[] {
 
 const traps: HTMLElement[] = [];
 
+/** The admin preview renders the real modules inside a shadow root; there the trap must stay out of the admin's way. */
+const inShadow = (el: HTMLElement): boolean => typeof ShadowRoot !== 'undefined' && el.getRootNode() instanceof ShadowRoot;
+
 /**
  * Keep Tab inside `root` (Shift+Tab wraps backwards) and pull stray focus back in.
  * Only the most recently trapped root is active, so a modal can open over a popup banner.
@@ -67,7 +70,7 @@ export function trapFocus(root: HTMLElement): () => void {
 		return traps[traps.length - 1] === root;
 	};
 	const onKey = (e: KeyboardEvent): void => {
-		if (e.key !== 'Tab' || !top()) {
+		if (e.key !== 'Tab' || inShadow(root) || !top()) {
 			return;
 		}
 		const list = focusables(root);
@@ -92,7 +95,7 @@ export function trapFocus(root: HTMLElement): () => void {
 			release();
 			return;
 		}
-		if (top() && root.isConnected && !root.contains(e.target as Node)) {
+		if (!inShadow(root) && top() && !root.contains(e.target as Node)) {
 			(focusables(root)[0] || root).focus();
 		}
 	};

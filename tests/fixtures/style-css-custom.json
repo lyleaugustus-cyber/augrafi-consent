@@ -1,0 +1,34 @@
+{
+    "style": {
+        "layout": "bar-bottom",
+        "box_width": 520,
+        "colors": {
+            "bg": "#101820",
+            "text": "#f5f5f5",
+            "link": "#1d4ed8",
+            "primary_bg": "#ffcc00",
+            "primary_text": "#000000",
+            "secondary_bg": "#ffffff",
+            "secondary_text": "#1f2937",
+            "secondary_border": "#6b7280",
+            "toggle_on": "#1d4ed8",
+            "overlay": "#000000"
+        },
+        "overlay_opacity": 0.35,
+        "font_family": "Georgia, 'Times New Roman', serif",
+        "font_size": 17,
+        "radius_banner": 20,
+        "radius_button": 0,
+        "border_width": 3,
+        "shadow": 2,
+        "button_preset": "solid",
+        "preferences_as_link": false,
+        "button_order": "reject-accept",
+        "logo_id": 0,
+        "logo_size": 64,
+        "floating_icon": "cookie",
+        "floating_position": "bl",
+        "custom_css": ".agc-banner{letter-spacing:.01em}"
+    },
+    "css": ".agc-root{--agc-bg:#101820;--agc-text:#f5f5f5;--agc-link:#1d4ed8;--agc-primary-bg:#ffcc00;--agc-primary-text:#000000;--agc-secondary-bg:#ffffff;--agc-secondary-text:#1f2937;--agc-secondary-border:#6b7280;--agc-toggle-on:#1d4ed8;--agc-overlay:#000000;--agc-overlay-opacity:0.35;--agc-box-width:520px;--agc-font-family:Georgia, 'Times New Roman', serif;--agc-font-size:17px;--agc-radius-banner:20px;--agc-radius-button:0px;--agc-border-width:3px;--agc-shadow:2;--agc-logo-size:64px;}\n.agc-banner{letter-spacing:.01em}"
+}
