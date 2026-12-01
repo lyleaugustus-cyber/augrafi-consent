@@ -23,4 +23,18 @@ class Divi5IntegrationTest extends TestCase {
 		Divi5Integration::register_module();
 		$this->assertFalse( class_exists( '\Augrafi\Consent\Divi\PreferencesLinkModule', false ) );
 	}
+
+	/**
+	 * Verified against Divi 5.19.1: a module registers a shortcode of its slug, so the slug must not be the plugin's own shortcode tag.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_module_slug_does_not_replace_the_plugin_shortcode() {
+		eval( 'class ET_Builder_Module { public $props = []; public function __construct() { $this->init(); } public function init() {} }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- a stand-in for Divi's base class.
+		require_once dirname( __DIR__, 3 ) . '/src/Divi/PreferencesLinkModule.php';
+		$module = new \Augrafi\Consent\Divi\PreferencesLinkModule();
+		$this->assertSame( 'agc_preferences_link_module', $module->slug );
+		$this->assertNotSame( 'agc_preferences_link', $module->slug );
+	}
 }

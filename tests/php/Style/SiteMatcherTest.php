@@ -42,65 +42,117 @@ class SiteMatcherTest extends TestCase {
 		Filters\expectApplied( 'agc_is_divi5' )->andReturn( $on );
 	}
 
-	private function divi_colors( array $colors ): void {
-		$this->options['et_divi'] = [ 'et_global_data' => [ 'global_colors' => $colors ] ];
+	/** Divi 5.19.1 shape: `et_divi` option, `et_global_data.global_colors` keyed `gcid-<uuid>`; built-in colours and fonts are plain keys. */
+	private function divi_colors( array $colors, array $extra = [] ): void {
+		$this->options['et_divi'] = array_merge( [ 'et_global_data' => [ 'global_colors' => $colors ] ], $extra );
+	}
+
+	/** One global colour entry as Divi 5 stores it. */
+	private static function gc( string $color, string $label, string $status = 'active' ): array {
+		return [ 'color' => $color, 'folder' => '', 'label' => $label, 'lastUpdated' => '2026-12-01T10:00:00.000Z', 'status' => $status, 'usedInPosts' => [] ];
 	}
 
 	public function test_divi5_globals_mapped_to_style() {
 		$this->divi5();
 		$this->divi_colors(
 			[
-				'gcid-a' => [ 'color' => '#112233', 'active' => 'yes', 'label' => 'Text Color' ],
-				'gcid-b' => [ 'color' => '#ff6600', 'active' => 'yes', 'label' => 'Primary Color' ],
-				'gcid-c' => [ 'color' => '#0066cc', 'active' => 'yes', 'label' => 'Secondary Color' ],
-				'gcid-d' => [ 'color' => '#fafafa', 'active' => 'yes', 'label' => 'Background' ],
-				'gcid-e' => [ 'color' => '#abcdef', 'active' => 'no', 'label' => 'Disabled' ],
-			]
+				'gcid-8ce98ce1-4460-49e4-9cd7-b148b47c216c' => self::gc( '#ff6600', 'Brand Primary' ),
+				'gcid-27d27316-00ff-460e-9cc1-5df31af25225' => self::gc( '#fafafa', 'Page Background' ),
+				'gcid-3cf7c930-5f16-4c4e-9613-90a9edb8c65a' => self::gc( '#abcdef', 'Old Primary', 'inactive' ),
+				'gcid-98eb727a-9088-4709-8ec8-2fee0213c5c3' => self::gc( '#bbbbbb', 'Scratch', 'temporary' ),
+			],
+			[ 'font_color' => '#112233', 'link_color' => '#0066cc', 'body_font' => 'Open Sans' ]
 		);
-		$this->options['et_global_data'] = [ 'global_fonts' => [ 'body_font' => 'Open Sans|600' ] ];
 
 		$result = SiteMatcher::match_with_source();
 		$this->assertSame( 'divi5', $result['source'] );
 		$this->assertSame( 4, $result['matched'] );
 		$c = $result['style']['colors'];
-		$this->assertSame( '#ff6600', $c['primary_bg'] );
+		$this->assertSame( '#ff6600', $c['primary_bg'], 'the site\'s own global colour beats the built-in Primary Color' );
 		$this->assertSame( '#0066cc', $c['link'] );
 		$this->assertSame( '#fafafa', $c['bg'] );
 		$this->assertSame( '#112233', $c['text'] );
 		$this->assertSame( '#fafafa', $c['secondary_bg'] );
 		$this->assertSame( '#112233', $c['secondary_text'] );
 		$this->assertSame( '#112233', $c['secondary_border'] );
+		$this->assertNotContains( '#abcdef', $c, 'inactive colours are ignored' );
+		$this->assertNotContains( '#bbbbbb', $c, 'temporary colours are ignored' );
+		$this->assertSame( "'Open Sans', sans-serif", $result['style']['font_family'] );
 		$this->assertSame( SiteMatcher::match(), $result['style'] );
+	}
+
+	public function test_divi5_built_in_customizer_colours_are_the_global_colours() {
+		$this->divi5();
+		$this->options['et_divi'] = [ 'accent_color' => '#e02b20', 'link_color' => '#0a0a0a', 'font_color' => '#333333', 'header_color' => '#000000', 'secondary_accent_color' => '#7ebec5' ];
+		$c = SiteMatcher::match()['colors'];
+		$this->assertSame( '#e02b20', $c['primary_bg'] );
+		$this->assertSame( '#0a0a0a', $c['link'], 'Link Color, not Secondary Color' );
+		$this->assertSame( '#333333', $c['text'], 'Body Text Color comes before Heading Text Color' );
+		$this->assertArrayNotHasKey( 'bg', $c, 'Divi has no page background global colour' );
+	}
+
+	public function test_divi5_never_customised_uses_divis_defaults() {
+		$this->divi5();
+		$this->options['et_divi'] = [ 'et_global_data' => [ 'global_colors' => [] ] ];
+		$c = SiteMatcher::match()['colors'];
+		$this->assertSame( '#2ea3f2', $c['primary_bg'] );
+		$this->assertSame( '#2ea3f2', $c['link'] );
+		$this->assertSame( '#666666', $c['text'] );
+	}
+
+	public function test_divi5_without_the_et_divi_option_is_not_matched() {
+		// e.g. Divi Builder plugin only: no theme settings to read, so theme.json decides.
+		$this->divi5();
+		$this->palette = [];
+		$this->assertSame( 'none', SiteMatcher::match_with_source()['source'] );
 	}
 
 	public function test_divi5_unlabelled_colours_use_order() {
 		$this->divi5();
-		$this->options['et_global_data'] = [
-			'global_colors' => [
-				'gcid-1' => [ 'color' => '#ff0000', 'active' => 'yes' ],
-				'gcid-2' => [ 'color' => '#00ff00', 'active' => 'yes' ],
+		// Customizer colours absent from the option (not an array): only the unlabelled global colours are left.
+		$this->options['et_divi'] = [
+			'et_global_data' => [
+				'global_colors' => [
+					'gcid-1' => self::gc( '#ff0000', '' ),
+					'gcid-2' => self::gc( '#00ff00', '' ),
+				],
 			],
 		];
+		Filters\expectApplied( 'agc_divi5_customizer_colors' )->andReturn( [] );
 		$style = SiteMatcher::match();
 		$this->assertSame( '#ff0000', $style['colors']['primary_bg'] );
 		$this->assertSame( '#00ff00', $style['colors']['link'] );
 		$this->assertArrayNotHasKey( 'secondary_bg', $style['colors'] );
 	}
 
-	public function test_divi5_font_is_used_when_colours_found() {
+	public function test_divi4_converted_colours_with_active_flag_still_read() {
 		$this->divi5();
-		$this->divi_colors( [ 'g' => [ 'color' => '#ff6600', 'active' => 'yes', 'label' => 'Primary' ] ] );
-		$this->options['et_global_data'] = [ 'global_fonts' => [ 'body_font' => 'Open Sans|600' ] ];
-		$style = SiteMatcher::match();
-		$this->assertSame( "'Open Sans', sans-serif", $style['font_family'] );
+		Filters\expectApplied( 'agc_divi5_customizer_colors' )->andReturn( [] );
+		$this->divi_colors(
+			[
+				'gcid-a' => [ 'color' => '#112233', 'active' => 'yes', 'label' => 'Primary' ],
+				'gcid-b' => [ 'color' => '#abcdef', 'active' => 'no', 'label' => 'Secondary' ],
+			]
+		);
+		$c = SiteMatcher::match()['colors'];
+		$this->assertSame( '#112233', $c['primary_bg'] );
+		$this->assertArrayNotHasKey( 'link', $c, 'the inactive Secondary is skipped' );
+	}
+
+	public function test_divi5_body_font_none_is_ignored() {
+		$this->divi5();
+		$this->divi_colors( [ 'g' => self::gc( '#ff6600', 'Primary' ) ], [ 'body_font' => 'none' ] );
+		$this->assertArrayNotHasKey( 'font_family', SiteMatcher::match() );
 	}
 
 	public function test_invalid_divi_colours_are_dropped() {
 		$this->divi5();
+		Filters\expectApplied( 'agc_divi5_customizer_colors' )->andReturn( [] );
 		$this->divi_colors(
 			[
-				'a' => [ 'color' => 'url(x)', 'active' => 'yes', 'label' => 'Primary' ],
-				'b' => [ 'color' => 'rgba(0,0,0,.5)', 'active' => 'yes', 'label' => 'Secondary' ],
+				'a' => self::gc( 'url(x)', 'Primary' ),
+				'b' => self::gc( 'rgba(0,0,0,.5)', 'Secondary' ),
+				'c' => self::gc( '$variable({"type":"color","value":{"name":"gcid-primary-color"}})$', 'Link' ),
 			]
 		);
 		$this->palette = [];
@@ -110,13 +162,14 @@ class SiteMatcherTest extends TestCase {
 	public function test_divi_paths_are_filterable() {
 		$this->divi5();
 		Filters\expectApplied( 'agc_divi5_global_color_paths' )->andReturn( [ [ 'option' => 'my_divi', 'path' => [ 'colors' ] ] ] );
+		Filters\expectApplied( 'agc_divi5_customizer_colors' )->andReturn( [] );
 		$this->options['my_divi'] = [ 'colors' => [ [ 'color' => '#123456', 'label' => 'Primary' ] ] ];
 		$this->assertSame( '#123456', SiteMatcher::match()['colors']['primary_bg'] );
 	}
 
 	public function test_divi_ignored_when_not_divi5() {
 		$this->divi5( false );
-		$this->divi_colors( [ 'g' => [ 'color' => '#ff6600', 'active' => 'yes', 'label' => 'Primary' ] ] );
+		$this->divi_colors( [ 'g' => self::gc( '#ff6600', 'Primary' ) ] );
 		$this->palette = [];
 		$this->assertSame( [], SiteMatcher::match() );
 	}
@@ -172,6 +225,39 @@ class SiteMatcherTest extends TestCase {
 	}
 
 	public function test_is_divi5_defaults_to_false_without_constants() {
+		Filters\expectApplied( 'agc_is_divi5' )->with( false )->andReturn( false );
+		$this->assertFalse( SiteMatcher::is_divi5() );
+	}
+
+	/**
+	 * Divi 5.19.1 has no ET_BUILDER_5_VERSION; the theme version is in ET_BUILDER_VERSION / ET_BUILDER_PRODUCT_VERSION.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_is_divi5_from_builder_version_constants() {
+		define( 'ET_BUILDER_VERSION', '5.19.1' );
+		Filters\expectApplied( 'agc_is_divi5' )->with( true )->andReturn( true );
+		$this->assertTrue( SiteMatcher::is_divi5() );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_is_divi5_from_product_version_constant() {
+		define( 'ET_BUILDER_PRODUCT_VERSION', '5.19.1' );
+		Filters\expectApplied( 'agc_is_divi5' )->with( true )->andReturn( true );
+		$this->assertTrue( SiteMatcher::is_divi5() );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_divi4_versions_are_not_divi5() {
+		define( 'ET_BUILDER_VERSION', '4.27.4' );
+		define( 'ET_BUILDER_PRODUCT_VERSION', '4.27.4' );
 		Filters\expectApplied( 'agc_is_divi5' )->with( false )->andReturn( false );
 		$this->assertFalse( SiteMatcher::is_divi5() );
 	}

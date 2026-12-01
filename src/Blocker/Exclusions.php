@@ -12,12 +12,19 @@ defined( 'ABSPATH' ) || exit;
 class Exclusions {
 
 	/**
-	 * Query vars / URL params that mark the Divi Visual Builder or its previews.
+	 * Query vars / URL params that mark the Divi Visual Builder or its previews. Verified against Divi 5.19.1:
 	 *
-	 * TODO verify on a real site: this list must be checked against Divi 5 (it was written
-	 * without access to Divi 5 source). `et_core_is_fb_enabled()` is also consulted as the builder flag.
+	 * - `et_fb` (value 1): the Visual Builder. Divi's own gate (`et_fb_is_enabled()`, includes/builder/core.php) needs a non-empty
+	 *   `et_fb`, a logged-in user with `edit_posts`, a page the builder is used on, and is false in admin. The builder URL is
+	 *   `?et_fb=1&PageSpeed=off` (`et_fb_get_builder_url()`); `et_bfb=1` is the Block/Backend Visual Builder variant.
+	 * - The builder's canvas is an iframe of the SAME URL plus `&app_window=1` (`id="et-vb-app-frame"`, built in
+	 *   visual-builder/build/app-frame.js), so it also carries `et_fb`. `app_window` alone does nothing in Divi, so it is not listed.
+	 * - `et_pb_preview=true` (+ `et_pb_preview_nonce`): the preview iframes the builder POSTs to (`is_et_pb_preview()`).
+	 * - `et_vb_preview_id`: the D5 shortcode-module preview (ShortcodeModule.php); `et_block_layout_preview`: the Layout Block preview.
+	 *
+	 * Filterable (`agc_divi_builder_vars`); `et_core_is_fb_enabled()` is consulted too, and so is any `et_fb*` / `et_pb_*` param.
 	 */
-	const DIVI_BUILDER_VARS = [ 'et_fb', 'et_bfb', 'et_pb_preview', 'et_block_layout_preview' ];
+	const DIVI_BUILDER_VARS = [ 'et_fb', 'et_bfb', 'et_pb_preview', 'et_vb_preview_id', 'et_block_layout_preview' ];
 
 	public static function should_rewrite(): bool {
 		if ( self::is_scan_request() ) {

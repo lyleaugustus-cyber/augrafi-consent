@@ -21,8 +21,13 @@ class Divi5Integration {
 	/**
 	 * Register the "Cookie Preferences Link" module.
 	 *
-	 * TODO-verify against Divi 5 on a real site: the registration hook and the module base class are
-	 * assumed from Divi's legacy-compatible module API. Everything is guarded, so a mismatch does nothing.
+	 * Verified against Divi 5.19.1: Divi 5 keeps a backward-compatibility layer for Divi 4 modules. A class extending
+	 * `ET_Builder_Module` and created on `et_builder_ready` is registered as a shortcode module: Divi loads the shortcode
+	 * framework lazily and fires `et_builder_ready` itself (includes/builder/class-et-builder-module-shortcode-manager.php,
+	 * `register_third_party_modules()`), records the slug in `et_divi[all_third_party_shortcode_slugs]`, renders it on the
+	 * front end, and sends its definition to the Visual Builder (REST `divi/v1/settings-data/after-app-load`). A native Divi 5
+	 * module (block.json plus a JS bundle built with Divi's `@divi/*` packages) is not needed and is not implemented here.
+	 * Everything is guarded, so a mismatch does nothing.
 	 */
 	public static function register_module(): void {
 		if ( ! SiteMatcher::is_divi5() || ! class_exists( '\ET_Builder_Module' ) ) {

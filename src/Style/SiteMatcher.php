@@ -11,18 +11,25 @@ defined( 'ABSPATH' ) || exit;
  */
 class SiteMatcher {
 
-	// TODO-verify against Divi 5 on a real site: option names and paths below are best-known guesses.
-	// Each entry: option name, then the key path to the list inside it. Filterable.
+	// Divi 5 storage, verified against Divi 5.19.1 (includes/builder-5/server/Packages/GlobalData/GlobalData.php).
+	// Divi keeps its theme settings in ONE option, `et_divi` (`'et_' . $shortname`, stored in one row), as an array:
+	//  - `et_global_data.global_colors`: map `gcid-<uuid>` => [ color, label, folder, status (active|inactive|temporary), lastUpdated, usedInPosts ].
+	//  - the five built-in global colours live in plain Customizer keys of the same option (below), never in `global_colors`.
+	//  - `body_font` / `heading_font`: a font name, or `none` for the theme default.
+	// Each path entry: option name, then the key path to the value inside it. Filterable for future Divi changes.
 	const DIVI5_COLOR_PATHS = [
 		[ 'option' => 'et_divi', 'path' => [ 'et_global_data', 'global_colors' ] ],
-		[ 'option' => 'et_global_data', 'path' => [ 'global_colors' ] ],
-		[ 'option' => 'et_global_data', 'path' => [ 'global_variables' ] ],
 	];
-	// Where a body font may be stored; the value is a font name, optionally `Name|weight|...`.
 	const DIVI5_FONT_PATHS = [
 		[ 'option' => 'et_divi', 'path' => [ 'body_font' ] ],
-		[ 'option' => 'et_divi', 'path' => [ 'et_global_data', 'global_fonts', 'body_font' ] ],
-		[ 'option' => 'et_global_data', 'path' => [ 'global_fonts', 'body_font' ] ],
+	];
+	/** Divi's built-in global colours (GlobalData::$customizer_colors): `et_divi` key, label, default when unset. Ordered so the more specific roles are found first. */
+	const DIVI5_CUSTOMIZER_COLORS = [
+		[ 'key' => 'accent_color', 'label' => 'Primary Color', 'default' => '#2ea3f2' ],
+		[ 'key' => 'link_color', 'label' => 'Link Color', 'default' => '#2ea3f2' ],
+		[ 'key' => 'font_color', 'label' => 'Body Text Color', 'default' => '#666666' ],
+		[ 'key' => 'header_color', 'label' => 'Heading Text Color', 'default' => '#666666' ],
+		[ 'key' => 'secondary_accent_color', 'label' => 'Secondary Color', 'default' => '#2ea3f2' ],
 	];
 
 	/** Style keys that Divi/theme data can set, and the label words that select them (first match wins). */
@@ -56,9 +63,19 @@ class SiteMatcher {
 		return [ 'source' => $source, 'style' => $style, 'matched' => count( array_intersect_key( $style['colors'], array_flip( [ 'primary_bg', 'link', 'bg', 'text' ] ) ) ) ];
 	}
 
+	/**
+	 * Divi 5.19.1 defines no `ET_BUILDER_5_VERSION`. The builder version constants carry the theme version
+	 * (`ET_BUILDER_VERSION` from the theme header, defined on `init`; `ET_BUILDER_PRODUCT_VERSION`, a literal in
+	 * includes/builder/functions.php) and Divi 4 defines 4.x values, so a version of 5 or more means Divi 5.
+	 */
 	public static function is_divi5(): bool {
-		$detected = defined( 'ET_BUILDER_5_VERSION' )
-			|| ( defined( 'ET_BUILDER_VERSION' ) && version_compare( (string) ET_BUILDER_VERSION, '5.0', '>=' ) );
+		$detected = false;
+		foreach ( [ 'ET_BUILDER_PRODUCT_VERSION', 'ET_BUILDER_VERSION' ] as $constant ) {
+			if ( defined( $constant ) && version_compare( (string) constant( $constant ), '5.0', '>=' ) ) {
+				$detected = true;
+				break;
+			}
+		}
 		return (bool) apply_filters( 'agc_is_divi5', $detected );
 	}
 
@@ -66,6 +83,7 @@ class SiteMatcher {
 
 	private static function from_divi5(): array {
 		$entries = [];
+		// The site's own global colours first: an explicit choice beats Divi's built-in ones.
 		foreach ( (array) apply_filters( 'agc_divi5_global_color_paths', self::DIVI5_COLOR_PATHS ) as $where ) {
 			$list = self::read_path( $where );
 			if ( ! is_array( $list ) ) {
@@ -75,14 +93,26 @@ class SiteMatcher {
 				if ( ! is_array( $item ) || self::inactive( $item ) ) {
 					continue;
 				}
-				$color = $item['color'] ?? ( $item['value'] ?? null );
-				$hex   = StyleSettings::valid_hex( $color );
+				$hex = StyleSettings::valid_hex( $item['color'] ?? null );
 				if ( null !== $hex ) {
 					$entries[] = [ 'label' => (string) ( $item['label'] ?? '' ), 'color' => $hex, 'fallback' => true ];
 				}
 			}
 			if ( $entries ) {
 				break;
+			}
+		}
+		// Then the built-in Customizer colours (always part of Divi 5's global colours, default when never changed).
+		$divi = get_option( 'et_divi', null );
+		if ( is_array( $divi ) ) {
+			foreach ( (array) apply_filters( 'agc_divi5_customizer_colors', self::DIVI5_CUSTOMIZER_COLORS ) as $def ) {
+				if ( ! is_array( $def ) || ! isset( $def['key'], $def['label'] ) ) {
+					continue;
+				}
+				$hex = StyleSettings::valid_hex( $divi[ $def['key'] ] ?? ( $def['default'] ?? null ) );
+				if ( null !== $hex ) {
+					$entries[] = [ 'label' => (string) $def['label'], 'color' => $hex, 'fallback' => false ];
+				}
 			}
 		}
 		$style = self::build_style( $entries );
@@ -131,11 +161,15 @@ class SiteMatcher {
 		return $value;
 	}
 
+	/** Divi 5 stores `status` (active|inactive|temporary); colours converted from Divi 4 may still carry `active` (yes|no). */
 	private static function inactive( array $item ): bool {
-		if ( ! array_key_exists( 'active', $item ) ) {
-			return false;
+		if ( array_key_exists( 'status', $item ) ) {
+			return 'active' !== $item['status'];
 		}
-		return false === $item['active'] || 'no' === strtolower( (string) $item['active'] );
+		if ( array_key_exists( 'active', $item ) ) {
+			return false === $item['active'] || 'no' === strtolower( (string) $item['active'] );
+		}
+		return false;
 	}
 
 	// theme.json ------------------------------------------------------------------

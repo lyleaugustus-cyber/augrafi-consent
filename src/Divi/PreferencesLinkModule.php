@@ -8,11 +8,13 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Thin server-rendered Divi module; loaded only after ET_Builder_Module is known to exist.
  *
- * TODO-verify against Divi 5 on a real site.
+ * Verified against Divi 5.19.1 as a backward-compatible (Divi 4 style) module. The slug is NOT `agc_preferences_link`:
+ * a module registers a shortcode of its slug, which would replace the plugin's own `[agc_preferences_link]` shortcode
+ * (and wrap it in a div, invalid inside the paragraph a Text module puts it in).
  */
 class PreferencesLinkModule extends \ET_Builder_Module {
 
-	public $slug       = 'agc_preferences_link';
+	public $slug       = 'agc_preferences_link_module';
 	public $vb_support = 'off';
 
 	public function init() {

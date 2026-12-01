@@ -89,6 +89,29 @@ class ExclusionsTest extends TestCase {
 		}
 	}
 
+	public function test_skips_the_builder_canvas_and_preview_requests_of_an_editor() {
+		// Verified against Divi 5.19.1: top window ?et_fb=1&PageSpeed=off, canvas iframe adds &app_window=1, previews are ?et_pb_preview=true.
+		$this->normal_request( [ 'is_user_logged_in' => true, 'current_user_can' => true ] );
+		foreach ( [
+			[ 'et_fb' => '1', 'PageSpeed' => 'off' ],
+			[ 'et_fb' => '1', 'PageSpeed' => 'off', 'app_window' => '1' ],
+			[ 'et_pb_preview' => 'true', 'et_pb_preview_nonce' => 'abc123', 'iframe_id' => 'et-fb-preview-1' ],
+			[ 'et_vb_preview_id' => '9', 'preview_nonce' => 'abc123' ],
+		] as $params ) {
+			$_GET = $params;
+			$this->assertFalse( Exclusions::should_rewrite(), http_build_query( $params ) );
+		}
+		$_GET = [ 'app_window' => '1' ];
+		$this->assertTrue( Exclusions::should_rewrite(), 'app_window alone is not a builder request' );
+	}
+
+	public function test_builder_vars_are_filterable() {
+		$this->normal_request( [ 'is_user_logged_in' => true, 'current_user_can' => true ] );
+		\Brain\Monkey\Filters\expectApplied( 'agc_divi_builder_vars' )->andReturn( [ 'my_builder' ] );
+		$_GET = [ 'my_builder' => '1' ];
+		$this->assertFalse( Exclusions::should_rewrite() );
+	}
+
 	public function test_skips_divi_builder_flag_function() {
 		$this->normal_request( [ 'et_core_is_fb_enabled' => true, 'is_user_logged_in' => true, 'current_user_can' => true ] );
 		$this->assertFalse( Exclusions::should_rewrite() );
