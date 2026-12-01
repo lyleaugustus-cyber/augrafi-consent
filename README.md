@@ -83,7 +83,7 @@ It is a deterrent, not a lock. A client administrator can take control only when
 
 ## Known limitations
 
-- The Divi 5 integration points are not verified on a real Divi 5 site. The Divi specs run only with `DIVI5_ZIP`.
+- Divi 5 is verified against Divi 5.19.1 (builder detection, global colours and fonts for Match my site, the Cookie Preferences Link module) by `tests/e2e/divi5.spec.ts`, which runs only with `DIVI5_ZIP`. Divi 5 is not in this repository; other Divi versions are untested. The module is a Divi 4 style (backward-compatible) module, which Divi 5 still supports: it is registered and sent to the Visual Builder, but inserting it from the builder's module picker was not clicked through (Divi's builder UI source is not shipped). A native Divi 5 module (block plus JavaScript built with Divi's toolchain) is not provided; the `[agc_preferences_link]` shortcode works in any Divi Text or Code module. Divi's licence and updates servers are not contacted by the tests (the builder opens without a licence).
 - Multisite is not specially supported.
 - Geolocation-based banners are not in v1.
 

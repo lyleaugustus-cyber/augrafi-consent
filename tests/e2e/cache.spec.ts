@@ -1,11 +1,21 @@
 import { expect, test } from '@playwright/test';
-import { accept, HOSTS, newVisitor, openSite, setPageCache } from './helpers';
+import { accept, BASE, HOSTS, newVisitor, openSite, setPageCache } from './helpers';
 
 // Stand-in for WP Super Cache: tests/e2e/mu-plugins/e2e-page-cache.php stores the HTML of the first
 // anonymous request and serves it to everyone after. WP Super Cache itself could not be downloaded
 // here (downloads.wordpress.org is blocked), and the property under test is the same.
 test.describe('page cache', () => {
-	test.beforeAll(() => setPageCache(true));
+	test.beforeAll(async ({ playwright }) => {
+		setPageCache(true);
+		// Divi (when installed for divi5.spec.ts) sets DONOTCACHEPAGE for the request after it rewrites its static CSS, as real cache
+		// plugins honour it: warm the page up, then empty the cache so the specs start from a page Divi allows caching.
+		const warm = await playwright.request.newContext({ baseURL: BASE });
+		for (let i = 0; i < 3; i++) {
+			await warm.get('/');
+		}
+		await warm.dispose();
+		setPageCache(true);
+	});
 	test.afterAll(() => setPageCache(false));
 
 	test('a cached page never carries one visitor\'s consent to the next', async ({ browser }) => {

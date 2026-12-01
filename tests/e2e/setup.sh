@@ -107,6 +107,21 @@ rm -f "$BLOCK"
 wp option update show_on_front page
 wp option update page_on_front "$PAGE_ID"
 
+if [ -n "$DIVI_ACTIVE" ]; then
+	# Divi's own "Use Google Fonts" setting off (Divi 5.19.1, et_core_use_google_fonts): otherwise the theme asks fonts.googleapis.com
+	# on every page, and the specs that assert "no third-party request before consent" would be testing Divi, not this plugin.
+	wp option update et_google_api_settings --format=json '{"use_google_fonts":"off"}'
+	# Our own minimal Divi 5 content (blocks shaped like Divi 5's, not Divi code) with the builder switched on for the page,
+	# and a plain page using the plugin's Divi module as a shortcode (how Divi 5 renders a Divi 4 style module).
+	DIVI_FIXTURE="$HERE/fixtures/divi-page.html" wp eval '
+		$make = static function ( $slug, $title, $content, $meta ) {
+			return wp_insert_post( wp_slash( [ "post_type" => "page", "post_status" => "publish", "post_title" => $title, "post_name" => $slug, "post_author" => 1, "post_content" => $content, "meta_input" => $meta ] ) );
+		};
+		$make( "divi-page", "Divi page", file_get_contents( getenv( "DIVI_FIXTURE" ) ), [ "_et_pb_use_builder" => "on", "_et_pb_built_for_post_type" => "page" ] );
+		$make( "divi-module", "Divi module", "<p>[agc_preferences_link_module text=\"Module link\"]</p>", [] );
+	' --user=admin
+fi
+
 # Activate as `admin` so that account becomes the agency user (admin2 stays a plain administrator).
 # AGC_E2E_DISABLE=1 leaves the plugin inactive: used to prove the specs fail without it (mutation check).
 if [ -n "${AGC_E2E_DISABLE:-}" ]; then

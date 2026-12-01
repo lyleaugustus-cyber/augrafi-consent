@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page, type Playwright } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -132,4 +133,13 @@ export function consentUpdate(page: Page): Promise<Record<string, string> | null
 		}
 		return null;
 	});
+}
+
+/** Runs PHP inside the E2E WordPress with WP-CLI (`wp eval`), as the site's first administrator; returns what it printed. */
+export function wpEval(php: string): string {
+	return execFileSync(
+		'php',
+		['-d', 'memory_limit=512M', resolve(__dirname, '../../vendor/wp-cli/wp-cli/php/boot-fs.php'), `--path=${resolve(__dirname, '.wp')}`, '--allow-root', '--quiet', '--user=admin', 'eval', php],
+		{ encoding: 'utf8' },
+	).trim();
 }

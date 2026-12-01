@@ -1,19 +1,30 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { get } from 'node:http';
 import { resolve } from 'node:path';
 
 const port = process.env.E2E_PORT ?? '8889';
 const base = `http://127.0.0.1:${port}`;
 
+/** Status of a GET, or 0 when the server is not up. node:http, not fetch: undici asserts (uncatchably) on a response the server cuts short while it warms up. */
+function status(url: string): Promise<number> {
+	return new Promise((done) => {
+		const req = get(url, (res) => {
+			res.resume();
+			res.on('end', () => done(res.statusCode ?? 0));
+			res.on('error', () => done(0));
+			res.on('aborted', () => done(0));
+		});
+		req.on('error', () => done(0));
+		req.setTimeout(20_000, () => req.destroy());
+	});
+}
+
 async function waitFor(url: string, ms: number): Promise<void> {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
-		try {
-			const res = await fetch(url);
-			if (res.status < 500) {
-				return;
-			}
-		} catch {
-			// not up yet
+		const code = await status(url);
+		if (code > 0 && code < 500) {
+			return;
 		}
 		await new Promise((r) => setTimeout(r, 250));
 	}

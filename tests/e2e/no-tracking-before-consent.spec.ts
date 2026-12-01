@@ -57,7 +57,9 @@ test('the Google Consent Mode default is denied and printed before any Google ta
 });
 
 test('an anonymous visitor cannot switch blocking off with Divi builder parameters', async ({ browser }) => {
-	for (const query of ['et_fb=1', 'et_bfb=1', 'et_pb_preview=true', 'et_block_layout_preview=1', 'et_pb_custom=1']) {
+	// With Divi installed, Divi itself refuses a visitor's et_pb_preview request (a WordPress error page, no content): divi5.spec.ts covers it.
+	const queries = ['et_fb=1', 'et_bfb=1', 'et_pb_preview=true', 'et_block_layout_preview=1', 'et_pb_custom=1'].filter((q) => !(process.env.DIVI5_ZIP && q === 'et_pb_preview=true'));
+	for (const query of queries) {
 		const v = await newVisitor(browser);
 		await openSite(v, `/?${query}`);
 		await expect(v.page.locator('.agc-banner'), query).toBeVisible();
