@@ -175,6 +175,28 @@ class AdminControllerTest extends TestCase {
 		$this->assertSame( [ 2 ], Settings::get()['agency_users'] );
 	}
 
+	public function test_agency_users_are_written_back_validated() {
+		$this->controller->update_settings( $this->request( [ 'agency_users' => [ '-5', '2', 2, 'abc', 0, 1 ] ] ) );
+		$this->assertSame( [ 2, 1 ], Settings::get()['agency_users'] );
+	}
+
+	public function test_negative_agency_user_id_alone_is_rejected() {
+		$response = $this->controller->update_settings( $this->request( [ 'agency_users' => [ '-5' ] ] ) );
+		$this->assertSame( 'agc_last_agency_user', $response->get_error_code() );
+		$this->assertSame( [ 1 ], Settings::get()['agency_users'] );
+	}
+
+	public function test_agency_users_need_at_least_one_administrator() {
+		// User 3 exists but cannot manage_options: saving only them would lock everyone out.
+		$response = $this->controller->update_settings( $this->request( [ 'agency_users' => [ 3 ] ] ) );
+		$this->assertSame( 'agc_last_agency_user', $response->get_error_code() );
+		$this->assertSame( 400, $this->status( $response ) );
+		$this->assertSame( [ 1 ], Settings::get()['agency_users'] );
+
+		$this->controller->update_settings( $this->request( [ 'agency_users' => [ 3, 2 ] ] ) );
+		$this->assertSame( [ 3, 2 ], Settings::get()['agency_users'] );
+	}
+
 	// Style -----------------------------------------------------------------------
 
 	public function test_non_agency_cannot_set_custom_css() {

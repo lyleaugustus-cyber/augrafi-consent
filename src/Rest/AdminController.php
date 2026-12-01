@@ -147,9 +147,17 @@ class AdminController {
 					$ids[] = (int) $id;
 				}
 			}
-			if ( ! $ids ) {
-				return $this->error( 'agc_last_agency_user', __( 'At least one agency user must remain.', 'augrafi-consent' ) );
+			$ids    = array_values( array_unique( $ids ) );
+			$admins = array_filter(
+				$ids,
+				static function ( $id ) {
+					return user_can( $id, 'manage_options' );
+				}
+			);
+			if ( ! $admins ) {
+				return $this->error( 'agc_last_agency_user', __( 'At least one agency user who can manage options must remain.', 'augrafi-consent' ) );
 			}
+			$partial['agency_users'] = $ids;
 		}
 
 		Settings::update( $partial );
