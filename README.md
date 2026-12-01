@@ -21,18 +21,20 @@ The plugin uses Plugin Update Checker with a plain JSON file, no token and no th
 2. Tell the plugin where `update.json` lives, in one of these ways:
    - Define it in the client's `wp-config.php`:
      `define( 'AGC_UPDATE_URL', 'https://example.com/releases/update.json' );`
-   - Or set the `AGC_UPDATE_URL` default in `augrafi-consent.php` before building, so every client gets it.
+   - Or set the `AGC_UPDATE_URL` default in `augrafi-consent.php` and commit it before building, so every client gets it. The build exports HEAD, so an uncommitted edit is not in the zip.
    - Or use the filter: `add_filter( 'agc_update_url', fn() => 'https://example.com/releases/update.json' );`
 3. With no URL set, updates are off.
 
 ## Release
+
+The build script needs a GNU/Linux shell environment (GNU `sed` and `tar`, plus `git`, `php`, `node`, `npm`, `composer`, `zip`, `gzip`). It is not made portable to macOS/BSD; run it on Linux or in a container.
 
 ```bash
 export AGC_RELEASE_BASE_URL=https://example.com/releases   # where you will host the zip
 bin/build-release.sh 1.1.0
 ```
 
-Add a `= 1.1.0 =` entry to the Changelog in `readme.txt` first, and commit. The script refuses to run on a dirty tree (`--allow-dirty` overrides). It then:
+Add a `= 1.1.0 =` entry to the Changelog in `readme.txt` first, and commit. The script fails if the entry is missing (1.0.0 is exempt). The script refuses to run on a dirty tree (`--allow-dirty` overrides). It then:
 
 - exports HEAD to a temp directory and sets the version in the plugin header, `AGC_VERSION` and `Stable tag` there only (the repo is not touched);
 - runs `npm ci && npm run build` and `composer install --no-dev -o`;
@@ -75,7 +77,9 @@ npm run test:e2e
 
 ## Agency mode
 
-Agency mode limits who can change consent settings to named agency accounts and records changes in an audit trail. It is a deterrent with a record, not a lock: an administrator on the client site can remove the agency account and take control. The audit trail shows when that happened.
+While Agency mode is on, client administrators who are not agency users do not see or change the risky settings: custom rules, services marked necessary, consent mode, "disable for admins", custom CSS, the agency switch and user list, and "delete data on uninstall". This is enforced in the REST controllers, not only hidden in the UI. Agency mode does not record changes to settings.
+
+It is a deterrent, not a lock. A client administrator can take control only when no agency administrator is left (the agency accounts were deleted or are no longer administrators). Each takeover is logged with the user and the time, and agency users see that log.
 
 ## Known limitations
 

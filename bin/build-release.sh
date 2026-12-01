@@ -60,6 +60,10 @@ grep -qE "^ \* Version:[[:space:]]+$VERSION\$" "$SRC/augrafi-consent.php" || die
 grep -qF "define( 'AGC_VERSION', '$VERSION' );" "$SRC/augrafi-consent.php" || die "could not set AGC_VERSION"
 grep -qE "^Stable tag:[[:space:]]*$VERSION\$" "$SRC/readme.txt" || die "could not set Stable tag"
 
+if [ "$VERSION" != "1.0.0" ] && ! grep -qE "^= $(printf '%s' "$VERSION" | sed 's/[.]/\\./g') =[[:space:]]*\$" "$SRC/readme.txt"; then
+	die "readme.txt has no '= $VERSION =' entry under Changelog. Add one and commit it."
+fi
+
 echo "==> Building assets"
 (cd "$SRC" && npm ci --no-audit --no-fund --loglevel=error && npm run --silent build)
 

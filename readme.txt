@@ -19,7 +19,7 @@ Augrafi Consent shows a cookie banner, blocks trackers until a visitor agrees, a
 * Scripts and embeds stay paused until the matching category is accepted
 * Consent logs stay in the site database; raw IP addresses are never stored
 * Banner and modal built for WCAG 2.2 AA
-* Works with Divi 5
+* Divi 5 support (Match my site styling and a preferences link module) is included, but not yet verified on a live Divi 5 site
 * No external requests from the front end
 
 == Installation ==
