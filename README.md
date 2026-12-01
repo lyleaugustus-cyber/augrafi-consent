@@ -68,7 +68,7 @@ tests/e2e/setup.sh     # builds WordPress with SQLite and installs the plugin
 npm run test:e2e
 ```
 
-- The first run clones the SQLite integration from GitHub into `tests/e2e/.cache`. After that it works offline. If your WordPress core or browser cannot be fetched, the setup falls back to the core in `vendor/roots/wordpress-no-content` and `PW_CHROMIUM=/path/to/chromium` points Playwright at a local browser.
+- The first run clones the SQLite integration from GitHub into `tests/e2e/.cache`. After that it works offline. WordPress core is not downloaded: the setup copies the local core from the `roots/wordpress-no-content` dev dependency. If Playwright cannot fetch its own browser, set `PW_CHROMIUM=/path/to/chromium` to use a local one.
 - `AGC_E2E_PLUGIN_ZIP=dist/augrafi-consent-<version>.zip tests/e2e/setup.sh` installs a release zip instead of the source tree, so you can test exactly what clients get.
 - Set `DIVI5_ZIP=/path/to/Divi.zip` before `setup.sh` to install a licensed Divi 5 theme and enable the Divi specs. Without it they are skipped.
 - `E2E_PORT` changes the port (default 8889).
@@ -81,7 +81,7 @@ Agency mode limits who can change consent settings to named agency accounts and 
 
 - The Divi 5 integration points are not verified on a real Divi 5 site. The Divi specs run only with `DIVI5_ZIP`.
 - Multisite is not specially supported.
-- Geolocation-based banners are not in v1. Region rules use the visitor's choices in settings, not their location.
+- Geolocation-based banners are not in v1.
 
 ## License
 
