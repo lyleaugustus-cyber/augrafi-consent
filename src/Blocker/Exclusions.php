@@ -55,7 +55,14 @@ class Exclusions {
 		return is_string( $stored ) && '' !== $stored && hash_equals( $stored, $given );
 	}
 
+	/**
+	 * The builder check only ever applies to a logged-in editor: query params are
+	 * attacker-controlled, so an anonymous visitor must never be able to switch blocking off.
+	 */
 	private static function is_divi_builder(): bool {
+		if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
+			return false;
+		}
 		/** Filter so the list can be corrected without a plugin release. @param string[] $vars */
 		$vars = (array) apply_filters( 'agc_divi_builder_vars', self::DIVI_BUILDER_VARS );
 		foreach ( $vars as $var ) {
@@ -64,11 +71,9 @@ class Exclusions {
 			}
 		}
 		// Catch-all: an editor request carrying any Divi builder-style param.
-		if ( current_user_can( 'edit_posts' ) ) {
-			foreach ( array_keys( $_GET ) as $name ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				if ( 0 === strpos( (string) $name, 'et_fb' ) || 0 === strpos( (string) $name, 'et_pb_' ) ) {
-					return true;
-				}
+		foreach ( array_keys( $_GET ) as $name ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( 0 === strpos( (string) $name, 'et_fb' ) || 0 === strpos( (string) $name, 'et_pb_' ) ) {
+				return true;
 			}
 		}
 		return function_exists( 'et_core_is_fb_enabled' ) && et_core_is_fb_enabled();

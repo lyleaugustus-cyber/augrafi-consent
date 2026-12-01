@@ -15,7 +15,7 @@ class AssetsTest extends TestCase {
 				return json_encode( $v, $flags );
 			}
 		);
-		foreach ( [ 'is_admin', 'wp_doing_ajax', 'is_feed', 'is_customize_preview', 'current_user_can', 'et_core_is_fb_enabled' ] as $fn ) {
+		foreach ( [ 'is_admin', 'wp_doing_ajax', 'is_feed', 'is_customize_preview', 'current_user_can', 'is_user_logged_in', 'et_core_is_fb_enabled' ] as $fn ) {
 			Functions\when( $fn )->justReturn( false );
 		}
 		Functions\when( 'headers_list' )->justReturn( [ 'Content-Type: text/html' ] );

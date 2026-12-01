@@ -146,6 +146,7 @@ class ScannerTest extends TestCase {
 		Functions\when( 'is_feed' )->justReturn( false );
 		Functions\when( 'is_customize_preview' )->justReturn( false );
 		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		Functions\when( 'headers_list' )->justReturn( [ 'Content-Type: text/html' ] );
 		Functions\when( 'et_core_is_fb_enabled' )->justReturn( false );
 		Functions\when( 'get_query_var' )->justReturn( '' );

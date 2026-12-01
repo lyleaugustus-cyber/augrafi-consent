@@ -27,6 +27,7 @@ class ExclusionsTest extends TestCase {
 			'is_feed'                => false,
 			'is_customize_preview'   => false,
 			'current_user_can'       => false,
+			'is_user_logged_in'      => false,
 			'headers_list'           => [ 'Content-Type: text/html; charset=UTF-8' ],
 			'et_core_is_fb_enabled'  => false,
 		];
@@ -72,6 +73,7 @@ class ExclusionsTest extends TestCase {
 	}
 
 	public function test_skips_divi_builder_query_vars() {
+		$this->normal_request( [ 'is_user_logged_in' => true, 'current_user_can' => true ] );
 		foreach ( Exclusions::DIVI_BUILDER_VARS as $var ) {
 			Functions\when( 'get_query_var' )->alias(
 				static function ( $name ) use ( $var ) {
@@ -88,7 +90,7 @@ class ExclusionsTest extends TestCase {
 	}
 
 	public function test_skips_divi_builder_flag_function() {
-		$this->normal_request( [ 'et_core_is_fb_enabled' => true ] );
+		$this->normal_request( [ 'et_core_is_fb_enabled' => true, 'is_user_logged_in' => true, 'current_user_can' => true ] );
 		$this->assertFalse( Exclusions::should_rewrite() );
 	}
 
@@ -121,6 +123,12 @@ class ExclusionsTest extends TestCase {
 			}
 		);
 		$this->assertTrue( Exclusions::should_rewrite() );
+		$this->normal_request( [ 'is_user_logged_in' => true, 'current_user_can' => true ] );
+		Functions\when( 'get_query_var' )->alias(
+			static function ( $name ) {
+				return 'et_custom' === $name ? '1' : '';
+			}
+		);
 		\Brain\Monkey\Filters\expectApplied( 'agc_divi_builder_vars' )->once()->andReturn( [ 'et_custom' ] );
 		$this->assertFalse( Exclusions::should_rewrite() );
 	}
@@ -129,13 +137,38 @@ class ExclusionsTest extends TestCase {
 		$_GET = [ 'et_pb_new_thing' => '1' ];
 		$this->assertTrue( Exclusions::should_rewrite(), 'visitor without edit_posts is rewritten' );
 
-		$this->normal_request( [ 'current_user_can' => true ] );
+		$this->normal_request( [ 'current_user_can' => true, 'is_user_logged_in' => true ] );
 		$this->assertFalse( Exclusions::should_rewrite() );
 
 		$_GET = [ 'et_fb_future' => '1' ];
 		$this->assertFalse( Exclusions::should_rewrite() );
 
 		$_GET = [ 'other' => '1' ];
+		$this->assertTrue( Exclusions::should_rewrite() );
+	}
+
+	public function test_anonymous_visitor_cannot_disable_blocking_with_builder_params() {
+		// Not logged in: every builder signal is ignored, however it is spelled.
+		foreach ( Exclusions::DIVI_BUILDER_VARS as $var ) {
+			$_GET = [ $var => '1' ];
+			Functions\when( 'get_query_var' )->alias(
+				static function ( $name ) use ( $var ) {
+					return $var === $name ? '1' : '';
+				}
+			);
+			$this->assertTrue( Exclusions::should_rewrite(), 'anonymous ' . $var );
+		}
+		Functions\when( 'get_query_var' )->justReturn( '' );
+		$_GET = [ 'et_fb_future' => '1', 'et_pb_x' => '1' ];
+		$this->assertTrue( Exclusions::should_rewrite(), 'anonymous catch-all' );
+		$_GET = [];
+		$this->normal_request( [ 'et_core_is_fb_enabled' => true ] );
+		$this->assertTrue( Exclusions::should_rewrite(), 'anonymous with the builder flag function' );
+	}
+
+	public function test_logged_in_user_without_edit_posts_cannot_disable_blocking() {
+		$this->normal_request( [ 'is_user_logged_in' => true, 'current_user_can' => false ] );
+		$_GET = [ 'et_fb' => '1' ];
 		$this->assertTrue( Exclusions::should_rewrite() );
 	}
 }
