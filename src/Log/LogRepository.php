@@ -111,13 +111,13 @@ class LogRepository {
 	}
 
 	/**
-	 * Delete rows older than $months * 30 days. Returns rows deleted.
+	 * Delete rows older than $months calendar months. Returns rows deleted.
 	 */
 	public function purge_older_than( int $months ): int {
 		if ( $months < 1 ) {
 			return 0;
 		}
-		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - $months * 30 * 86400 );
+		$cutoff  = gmdate( 'Y-m-d H:i:s', (int) strtotime( "-{$months} months", time() ) );
 		$deleted = $this->db->query( $this->db->prepare( "DELETE FROM {$this->table()} WHERE created_at < %s", $cutoff ) );
 		return (int) $deleted;
 	}

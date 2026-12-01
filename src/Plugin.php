@@ -33,6 +33,8 @@ class Plugin {
 			'plugins_loaded',
 			static function (): void {
 				( new Log\LogTable() )->maybe_upgrade();
+				// Idempotent: restores the purge job if it was lost (cron cleared, site migrated).
+				Log\RetentionCron::schedule();
 			}
 		);
 		add_action( 'rest_api_init', [ Rest\ConsentController::class, 'register' ] );

@@ -107,7 +107,9 @@ class LogRepositoryTest extends TestCase {
 		$this->assertStringContainsString( 'DELETE FROM wp_agc_consent_log WHERE created_at < ', $sql );
 		preg_match( "/< '([^']+)'/", $sql, $m );
 		$cutoff = strtotime( $m[1] . ' UTC' );
-		$this->assertEqualsWithDelta( $before - 36 * 30 * 86400, $cutoff, 5 );
+		$this->assertEqualsWithDelta( strtotime( '-36 months', $before ), $cutoff, 5 );
+		// Calendar months, not 30-day blocks: 36 months is never exactly 1080 days.
+		$this->assertNotEqualsWithDelta( $before - 36 * 30 * 86400, $cutoff, 86400 );
 	}
 
 	public function test_purge_noop_below_one_month() {
