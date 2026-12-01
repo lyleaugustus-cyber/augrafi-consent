@@ -78,12 +78,15 @@ for item in augrafi-consent.php uninstall.php readme.txt LICENSE src data langua
 done
 mkdir -p "$PKG/assets"
 cp -a "$SRC/assets/build" "$PKG/assets/build"
+# Composer may leave VCS metadata in vendor packages installed from source.
+find "$PKG/vendor" -name .git -prune -exec rm -rf {} +
 
 echo "==> Sanity checks"
 while IFS= read -r -d '' f; do
 	php -l "$f" >/dev/null || die "PHP syntax error in $f"
 done < <(find "$PKG" -name '*.php' -print0)
-[ -z "$(find "$PKG" \( -name tests -o -name .git -o -name node_modules \) -print -quit)" ] || die "package contains tests, .git or node_modules"
+BAD="$(find "$PKG" \( -name tests -o -name .git -o -name node_modules \) -print -quit)"
+[ -z "$BAD" ] || die "package contains tests, .git or node_modules: $BAD"
 for dev in phpunit brain wp-cli roots mockery yoast; do
 	[ ! -e "$PKG/vendor/$dev" ] || die "dev package vendor/$dev is in the package"
 done
