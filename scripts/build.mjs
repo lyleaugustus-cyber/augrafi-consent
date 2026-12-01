@@ -24,6 +24,15 @@ await build({
 	target: 'es2018',
 });
 
+// Printed inline in <head> by PHP (a few hundred bytes gzipped): pauses tags injected before the bundle boots.
+await build({
+	...shared,
+	entryPoints: ['assets/src/frontend/early-guard.ts'],
+	outfile: 'assets/build/early-guard.js',
+	format: 'iife',
+	target: 'es2018',
+});
+
 await build({
 	...shared,
 	entryPoints: ['assets/src/frontend/banner.css'],

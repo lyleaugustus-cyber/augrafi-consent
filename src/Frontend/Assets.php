@@ -47,7 +47,23 @@ class Assets {
 		echo '<style id="agc-vars">' . $css . "</style>\n";
 		// data-agc-skip keeps our own Rewriter from pausing this script (the patterns it lists would match).
 		echo '<script id="agc-config" data-agc-skip>window.agcConfig=' . $json . ";</script>\n";
+		// Pauses tags injected (by a tag manager, say) before the deferred bundle boots; the bundle takes over from it.
+		$early = self::early_guard_source();
+		if ( '' !== $early ) {
+			echo '<script id="agc-early-guard" data-agc-skip>' . $early . "</script>\n";
+		}
 		// phpcs:enable
+	}
+
+	/** The built early-guard script, or '' when the build is missing. */
+	private static function early_guard_source(): string {
+		$file = AGC_DIR . 'assets/build/early-guard.js';
+		if ( ! is_readable( $file ) ) {
+			return '';
+		}
+		$js = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local build file.
+		// Never let the file close the element it is printed in.
+		return false === stripos( $js, '</script' ) ? trim( $js ) : '';
 	}
 
 	/** @return string|false The config as JSON that cannot close a script tag, or false when encoding fails. */

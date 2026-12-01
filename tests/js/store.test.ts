@@ -3,6 +3,7 @@ import type { AgcConfig, AgcService } from '../../assets/src/frontend/config';
 import {
 	applyChoice,
 	gpcActive,
+	hasAnswered,
 	hasConsent,
 	readConsent,
 	writeConsent,
@@ -16,6 +17,7 @@ const svc = (id: string, category: AgcService['category']): AgcService => ({
 	description: '',
 	policyUrl: '',
 	embed: false,
+	hidden: false,
 });
 
 const cfg: AgcConfig = {
@@ -158,6 +160,40 @@ describe('applyChoice', () => {
 		expect(second.id).toBe(first.id);
 	});
 
+	it('embed_placeholder before any choice stores only that service, others absent', () => {
+		const st = applyChoice('embed_placeholder', cfg, null, false, { youtube: true });
+		expect(st.s).toEqual({ youtube: true });
+		expect(st.m).toBe('embed_placeholder');
+		expect(hasAnswered(st, cfg)).toBe(false);
+		expect(hasConsent(st, 'youtube', cfg)).toBe(true);
+		expect(hasConsent(st, 'meta', cfg)).toBe(false);
+		expect(hasAnswered(applyChoice('accept_all', cfg, st, false), cfg)).toBe(true);
+	});
+
+	it('further embed allowances accumulate while the banner is still unanswered', () => {
+		const first = applyChoice('embed_placeholder', cfg, null, false, { youtube: true });
+		const second = applyChoice('embed_placeholder', cfg, first, false, { meta: true });
+		expect(second.s).toEqual({ youtube: true, meta: true });
+		expect(second.id).toBe(first.id);
+		expect(hasAnswered(second, cfg)).toBe(false);
+	});
+
+	it('embed_placeholder after a full choice keeps that choice answered', () => {
+		const prev = applyChoice('reject_all', cfg, null, false);
+		const st = applyChoice('embed_placeholder', cfg, prev, false, { youtube: true });
+		expect(Object.keys(st.s).sort()).toEqual(cfg.services.map((x) => x.id).sort());
+		expect(hasAnswered(st, cfg)).toBe(true);
+	});
+
+	it('a partial embed cookie survives a round trip and is still unanswered', () => {
+		const st = applyChoice('embed_placeholder', cfg, null, false, { youtube: true });
+		writeConsent(st, cfg);
+		const back = readConsent(cfg)!;
+		expect(back.s).toEqual({ youtube: true });
+		expect(hasAnswered(back, cfg)).toBe(false);
+		expect(hasAnswered(null, cfg)).toBe(false);
+	});
+
 	it('embed_placeholder changes only the given service and keeps the rest', () => {
 		const prev = applyChoice('custom', cfg, null, false, { ga4: true });
 		const st = applyChoice('embed_placeholder', cfg, prev, false, { youtube: true });
@@ -166,6 +202,39 @@ describe('applyChoice', () => {
 		expect(st.s.meta).toBe(false);
 		expect(st.m).toBe('embed_placeholder');
 		expect(st.am).toContain('youtube');
+	});
+});
+
+describe('hidden services', () => {
+	const hcfg: AgcConfig = {
+		...cfg,
+		services: [
+			svc('session', 'necessary'),
+			{ ...svc('gtm', 'analytics'), hidden: false },
+			{ ...svc('ga4', 'analytics'), hidden: true },
+			{ ...svc('meta', 'marketing'), hidden: true },
+		],
+	};
+
+	it('accept_all turns hidden services on, GPC keeps hidden marketing off', () => {
+		const st = applyChoice('accept_all', hcfg, null, false);
+		expect(st.s).toEqual({ session: true, gtm: true, ga4: true, meta: true });
+		expect(hasConsent(st, 'ga4', hcfg)).toBe(true);
+		expect(hasConsent(st, 'analytics', hcfg)).toBe(true);
+		const gpc = applyChoice('accept_all', hcfg, null, true);
+		expect(gpc.s.meta).toBe(false);
+		expect(gpc.s.ga4).toBe(true);
+	});
+
+	it('reject_all turns hidden services off', () => {
+		const st = applyChoice('reject_all', hcfg, applyChoice('accept_all', hcfg, null, false), false);
+		expect(st.s).toEqual({ session: true, gtm: false, ga4: false, meta: false });
+	});
+
+	it('a category is granted only when every service in it, hidden included, is on', () => {
+		const st = applyChoice('custom', hcfg, null, false, { gtm: true });
+		expect(hasConsent(st, 'analytics', hcfg)).toBe(false);
+		expect(hasConsent(applyChoice('custom', hcfg, null, false, { gtm: true, ga4: true }), 'analytics', hcfg)).toBe(true);
 	});
 });
 

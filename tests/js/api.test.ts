@@ -108,7 +108,8 @@ describe('boot and window.agcConsent', () => {
 		const st = readConsent(cfg)!;
 		expect(st.m).toBe('embed_placeholder');
 		expect(st.s.youtube).toBe(true);
-		expect(st.s.vimeo).toBe(false);
+		expect(st.s.vimeo).toBeUndefined();
+		expect(document.querySelector('.agc-banner')).toBeTruthy(); // not an answer to the banner
 		expect(document.querySelector('iframe')?.getAttribute('src')).toBe('https://www.youtube.com/embed/a');
 	});
 

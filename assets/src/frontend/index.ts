@@ -7,7 +7,7 @@ import { mountFloating } from './floating';
 import { logConsent } from './logger';
 import { openModal } from './modal';
 import { mountPlaceholders } from './placeholder';
-import { applyChoice, gpcActive, hasConsent, readConsent, writeConsent, type ConsentState, type Method } from './store';
+import { applyChoice, gpcActive, hasAnswered, hasConsent, readConsent, writeConsent, type ConsentState, type Method } from './store';
 
 let guard: Guard | null = null;
 let openLinkHandler: ((e: MouseEvent) => void) | null = null;
@@ -33,9 +33,13 @@ export function boot(cfg: AgcConfig): void {
 		logConsent(state, cfg);
 		document.dispatchEvent(new CustomEvent('agc:consent', { detail: state }));
 
+		placeholders();
+		if (!hasAnswered(state, cfg)) {
+			// "Always allow" on an embed is not an answer to the banner: it stays up.
+			return;
+		}
 		document.querySelectorAll('.agc-banner').forEach((n) => n.remove());
 		showFloating();
-		placeholders();
 		if (fromUi) {
 			// The button that had focus is gone; keep keyboard users in place.
 			(document.querySelector('.agc-floating') as HTMLElement | null)?.focus();
@@ -50,7 +54,7 @@ export function boot(cfg: AgcConfig): void {
 	}
 
 	guard?.stop();
-	guard = startGuard(cfg, allowed);
+	guard = startGuard(cfg, allowed, placeholders);
 	// Any [data-agc-open] element (the preferences shortcode, Divi module) or menu link (#agc-preferences, #agc-do-not-sell) reopens the preferences.
 	if (openLinkHandler) {
 		document.removeEventListener('click', openLinkHandler);
@@ -69,6 +73,8 @@ export function boot(cfg: AgcConfig): void {
 	if (state) {
 		activate(allowed);
 		pushConsentUpdate(state, cfg);
+	}
+	if (hasAnswered(state, cfg)) {
 		placeholders();
 		showFloating();
 	} else {

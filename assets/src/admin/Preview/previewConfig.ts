@@ -3,9 +3,9 @@ import type { Style } from '../Styler/style';
 
 /** Sample services so the preferences dialog shows every category. */
 const SERVICES: AgcConfig['services'] = [
-	{ id: 'cookie-law', name: 'Site essentials', category: 'necessary', description: 'Needed for the site to work.', policyUrl: '', embed: false },
-	{ id: 'ga4', name: 'Google Analytics 4', category: 'analytics', description: 'Anonymous visit statistics.', policyUrl: '', embed: false },
-	{ id: 'youtube', name: 'YouTube', category: 'marketing', description: 'Embedded videos.', policyUrl: '', embed: true },
+	{ id: 'cookie-law', name: 'Site essentials', category: 'necessary', description: 'Needed for the site to work.', policyUrl: '', embed: false, hidden: false },
+	{ id: 'ga4', name: 'Google Analytics 4', category: 'analytics', description: 'Anonymous visit statistics.', policyUrl: '', embed: false, hidden: false },
+	{ id: 'youtube', name: 'YouTube', category: 'marketing', description: 'Embedded videos.', policyUrl: '', embed: true, hidden: false },
 ];
 
 export const SAMPLE_TEXTS: Record<string, string> = {

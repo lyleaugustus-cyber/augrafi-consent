@@ -133,4 +133,54 @@ describe('modal', () => {
 		expect(catSw('analytics').getAttribute('aria-checked')).toBe('true');
 		expect(onSave).not.toHaveBeenCalled();
 	});
+
+	describe('hidden services', () => {
+		const hiddenCfg = () => {
+			const cfg = makeCfg();
+			cfg.services.find((x) => x.id === 'hotjar')!.hidden = true;
+			cfg.services.find((x) => x.id === 'youtube')!.hidden = true;
+			cfg.services.find((x) => x.id === 'vimeo')!.hidden = true;
+			return cfg;
+		};
+
+		it('never lists a hidden service', () => {
+			openModal(hiddenCfg(), null, () => {});
+			expect(sw('ga4')).toBeTruthy();
+			expect(sw('hotjar')).toBeNull();
+			expect(document.body.textContent).not.toContain('Hotjar');
+		});
+
+		it('a category with only hidden services still shows its switch and description, without a service list', () => {
+			openModal(hiddenCfg(), null, () => {});
+			expect(catSw('marketing')).toBeTruthy();
+			expect(document.body.textContent).toContain('Ads.');
+			expect(document.querySelector('[data-expand="marketing"]')).toBeNull();
+			expect(document.querySelector('[data-expand="analytics"]')).toBeTruthy();
+		});
+
+		it('category switch and save carry hidden services', () => {
+			const saved: Record<string, boolean>[] = [];
+			openModal(hiddenCfg(), null, (c) => saved.push(c));
+			catSw('marketing').click();
+			catSw('analytics').click();
+			(document.querySelector('.agc-modal__foot .agc-btn') as HTMLButtonElement).click();
+			expect(saved[0]).toMatchObject({ youtube: true, vimeo: true, ga4: true, hotjar: true });
+		});
+
+		it('category switch starts on only when hidden services are on as well', () => {
+			openModal(hiddenCfg(), state({ ga4: true, hotjar: false }), () => {});
+			expect(catSw('analytics').getAttribute('aria-checked')).toBe('false');
+			document.querySelector('.agc-modal')?.remove();
+			openModal(hiddenCfg(), state({ ga4: true, hotjar: true }), () => {});
+			expect(catSw('analytics').getAttribute('aria-checked')).toBe('true');
+		});
+
+		it('switching one visible service keeps the hidden ones as they were', () => {
+			const saved: Record<string, boolean>[] = [];
+			openModal(hiddenCfg(), state({ ga4: false, hotjar: true }), (c) => saved.push(c));
+			sw('ga4').click();
+			(document.querySelector('.agc-modal__foot .agc-btn') as HTMLButtonElement).click();
+			expect(saved[0]).toMatchObject({ ga4: true, hotjar: true });
+		});
+	});
 });

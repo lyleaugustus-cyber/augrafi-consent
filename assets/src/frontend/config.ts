@@ -7,6 +7,8 @@ export interface AgcService {
 	description: string;
 	policyUrl: string;
 	embed: boolean;
+	/** Not listed in the preferences dialog; consented to with its category (and Accept all). */
+	hidden: boolean;
 }
 
 export interface AgcConfig {

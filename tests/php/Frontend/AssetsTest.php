@@ -101,6 +101,31 @@ class AssetsTest extends TestCase {
 		$this->assertIsArray( json_decode( $json, true ) );
 	}
 
+	public function test_early_guard_is_printed_after_the_config_and_marked_to_skip() {
+		$file    = AGC_DIR . 'assets/build/early-guard.js';
+		$existed = file_exists( $file );
+		$backup  = $existed ? file_get_contents( $file ) : null;
+		if ( ! is_dir( dirname( $file ) ) ) {
+			mkdir( dirname( $file ), 0777, true );
+		}
+		file_put_contents( $file, '(()=>{window.agcEarlyGuard={stop(){}}})();' );
+		try {
+			ob_start();
+			Assets::print_head();
+			$out = ob_get_clean();
+		} finally {
+			if ( $existed ) {
+				file_put_contents( $file, $backup );
+			} else {
+				unlink( $file );
+			}
+		}
+		$config_at = strpos( $out, 'id="agc-config"' );
+		$guard_at  = strpos( $out, '<script id="agc-early-guard" data-agc-skip>(()=>{window.agcEarlyGuard' );
+		$this->assertNotFalse( $guard_at );
+		$this->assertGreaterThan( $config_at, $guard_at );
+	}
+
 	public function test_nothing_printed_when_disabled() {
 		$this->options['agc_settings'] = [ 'enabled' => false ];
 		Functions\expect( 'wp_enqueue_script' )->never();

@@ -70,7 +70,7 @@ export function mountPlaceholders(
 			h('p', { class: 'agc-placeholder__name' }, name),
 			h('p', { class: 'agc-placeholder__text' }, t(cfg, 'placeholder')),
 			button,
-			// A service the visitor cannot see in the preferences cannot be remembered either.
+			// Hidden services are in the config too, so they can be remembered; only an unknown id cannot.
 			known ? h('label', { class: 'agc-check', for: check.id }, check, t(cfg, 'always_allow', name)) : null
 		);
 		box.style.setProperty('aspect-ratio', ratio(iframe));

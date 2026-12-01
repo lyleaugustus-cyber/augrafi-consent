@@ -89,8 +89,8 @@ describe('placeholder', () => {
 
 		const saved = readConsent(cfg)!;
 		expect(saved.s.youtube).toBe(true);
-		expect(saved.s.vimeo).toBe(false);
-		expect(saved.s.ga4).toBe(false);
+		expect(saved.s.vimeo).toBeUndefined(); // absent, not off: nothing else was decided
+		expect(saved.s.ga4).toBeUndefined();
 		expect(saved.m).toBe('embed_placeholder');
 		// the clicked one is loaded; the other YouTube placeholder is released on the next scan
 		expect(document.querySelectorAll('iframe').length).toBe(1);
@@ -98,6 +98,15 @@ describe('placeholder', () => {
 		expect(document.querySelectorAll('iframe').length).toBe(2);
 		expect(document.querySelectorAll('.agc-placeholder').length).toBe(1);
 		expect(document.querySelector('.agc-placeholder')?.textContent).toContain('Vimeo');
+	});
+
+	it('offers Always allow for a hidden embed service too', () => {
+		document.body.innerHTML = YT;
+		const cfg = makeCfg();
+		cfg.services.find((x) => x.id === 'youtube')!.hidden = true;
+		mountPlaceholders(cfg, none, () => {});
+		const ph = document.querySelector('.agc-placeholder') as HTMLElement;
+		expect(ph.textContent).toContain('Always allow YouTube');
 	});
 
 	it('uses default ratio when the iframe has no size', () => {

@@ -78,6 +78,13 @@ describe('wizard', () => {
 		expect(server.called('POST', '/agc/v1/scan')).toHaveLength(1);
 	});
 
+	it('explains that tools we did not find stay blocked until the visitor accepts the category', async () => {
+		await open();
+		await goTo(4);
+		await screen.findByLabelText(/Google Analytics/);
+		expect(screen.getByText(/Tools we didn’t find stay blocked until a visitor accepts that category/)).toBeTruthy();
+	});
+
 	it('unticking a service saves it to services_hidden, with every service not found hidden too', async () => {
 		const server = await open();
 		await goTo(4);

@@ -329,3 +329,43 @@ describe('guard', () => {
 		expect(live.hasAttribute('type')).toBe(false);
 	});
 });
+
+describe('guard and activate together', () => {
+	beforeEach(() => {
+		document.head.innerHTML = '';
+	});
+
+	it('a tracker inserted synchronously by an activated inline script is still paused', () => {
+		const guard = startGuard(cfg, only('ga4'));
+		try {
+			document.body.innerHTML =
+				'<script type="text/plain" data-agc-service="ga4">' +
+				'var s=document.createElement("script");s.src="https://static.hotjar.com/c/hotjar-1.js";document.head.appendChild(s);' +
+				'</script>';
+			activate(only('ga4'));
+			const tracker = document.head.querySelector('script[data-agc-service="hotjar"]') as HTMLScriptElement;
+			expect(tracker).toBeTruthy();
+			expect(tracker.getAttribute('type')).toBe('text/plain');
+			expect(tracker.hasAttribute('src')).toBe(false);
+			expect(tracker.getAttribute('data-agc-src')).toBe('https://static.hotjar.com/c/hotjar-1.js');
+			tracker.remove();
+		} finally {
+			guard.stop();
+		}
+	});
+
+	it('the script activate() itself inserts is not paused, even when its URL matches a not-allowed service', () => {
+		// service id says ga4 (allowed) but the URL also matches hotjar: the node is ours, so it runs.
+		const guard = startGuard(cfg, only('ga4'));
+		try {
+			document.body.innerHTML =
+				'<script type="text/plain" data-agc-service="ga4" data-agc-src="https://static.hotjar.com/x.js"></script>';
+			activate(only('ga4'));
+			const live = scripts()[0];
+			expect(live.getAttribute('src')).toBe('https://static.hotjar.com/x.js');
+			expect(live.hasAttribute('data-agc-service')).toBe(false);
+		} finally {
+			guard.stop();
+		}
+	});
+});

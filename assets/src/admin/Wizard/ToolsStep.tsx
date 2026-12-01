@@ -94,7 +94,7 @@ export function ToolsStep({ tools, setTools, onSettings, saver }: Props) {
 				</p>
 			) : null}
 			{tools.scanOk && !cards.length ? <p>{__('No tools that need consent were found.', 'augrafi-consent')}</p> : null}
-			{cards.length ? <p>{__('Untick anything that is wrong. Visitors only see the tools that stay ticked. Unticked tools are still blocked until a visitor agrees.', 'augrafi-consent')}</p> : null}
+			{cards.length ? <p>{__('Untick anything that is wrong. Visitors only see the tools that stay ticked. Tools we didn’t find stay blocked until a visitor accepts that category.', 'augrafi-consent')}</p> : null}
 			<ul className="agc-cards">
 				{cards.map((c) => (
 					<li key={c.id} className="agc-card">

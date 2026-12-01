@@ -71,8 +71,8 @@ echo "==> Installing production PHP dependencies"
 (cd "$SRC" && composer install --no-dev -o --no-interaction --quiet)
 
 echo "==> Size budget"
-BYTES="$(cat "$SRC/assets/build/frontend.js" "$SRC/assets/build/frontend.css" | gzip -9 | wc -c | tr -d ' ')"
-echo "frontend.js + frontend.css gzipped: $BYTES bytes (budget $MAX_BYTES)"
+BYTES="$(cat "$SRC/assets/build/frontend.js" "$SRC/assets/build/early-guard.js" "$SRC/assets/build/frontend.css" | gzip -9 | wc -c | tr -d ' ')"
+echo "frontend.js + early-guard.js + frontend.css gzipped: $BYTES bytes (budget $MAX_BYTES)"
 [ "$BYTES" -le "$MAX_BYTES" ] || die "front-end bundle is over the size budget"
 
 echo "==> Staging package"

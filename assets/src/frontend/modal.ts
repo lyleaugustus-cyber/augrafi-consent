@@ -36,6 +36,8 @@ export function openModal(
 	};
 
 	const serviceSwitches: HTMLButtonElement[] = [];
+	// Hidden services have no switch of their own; the category switch and Save still carry them.
+	const hiddenOn: Record<string, boolean> = {};
 	const rows: HTMLElement[] = [];
 
 	for (const cat of CATEGORIES) {
@@ -52,14 +54,22 @@ export function openModal(
 		const catSwitch = sw(nameId, locked || (!forcedOff && list.length > 0 && list.every((s) => !!state && !!state.s[s.id])), locked, {
 			'data-category': cat,
 		});
+		const shown = list.filter((s) => !s.hidden);
+		for (const s of list) {
+			if (s.hidden) {
+				hiddenOn[s.id] = !locked && !forcedOff && !!(state && state.s[s.id]);
+			}
+		}
+		const serviceOn = (id: string): boolean =>
+			id in hiddenOn ? hiddenOn[id] : isOn(serviceSwitches.find((b) => b.getAttribute('data-service') === id) as HTMLElement);
 
-		const items = list.map((s) => {
+		const items = shown.map((s) => {
 			const sid = uid('agc-svc');
 			const b = sw(sid, locked || (!forcedOff && !!(state && state.s[s.id])), locked, { 'data-service': s.id });
 			serviceSwitches.push(b);
 			b.addEventListener('click', () => {
 				setSwitch(b, !isOn(b));
-				setSwitch(catSwitch, list.every((x) => isOn(itemSwitch(x.id))));
+				setSwitch(catSwitch, list.every((x) => serviceOn(x.id)));
 			});
 			return h(
 				'li',
@@ -76,8 +86,6 @@ export function openModal(
 				b
 			);
 		});
-		const itemSwitch = (id: string): HTMLElement => serviceSwitches.find((b) => b.getAttribute('data-service') === id) as HTMLElement;
-
 		const servicesEl = h('ul', { class: 'agc-services', id: listId, hidden: true }, ...items);
 		const expand = h(
 			'button',
@@ -102,6 +110,11 @@ export function openModal(
 				const next = !isOn(catSwitch);
 				setSwitch(catSwitch, next);
 				serviceSwitches.filter((b) => list.some((s) => s.id === b.getAttribute('data-service'))).forEach((b) => setSwitch(b, next));
+				list.forEach((s) => {
+					if (s.hidden) {
+						hiddenOn[s.id] = next;
+					}
+				});
 			});
 		}
 
@@ -112,7 +125,7 @@ export function openModal(
 				h(
 					'div',
 					{ class: 'agc-cat__head' },
-					list.length ? expand : null,
+					shown.length ? expand : null,
 					h(
 						'div',
 						{ class: 'agc-cat__info' },
@@ -122,7 +135,7 @@ export function openModal(
 					),
 					catSwitch
 				),
-				list.length ? servicesEl : null
+				shown.length ? servicesEl : null
 			)
 		);
 	}
@@ -178,6 +191,7 @@ export function openModal(
 				choices[b.getAttribute('data-service') as string] = isOn(b);
 			}
 		}
+		Object.assign(choices, hiddenOn);
 		dismiss();
 		onSave(choices);
 	});

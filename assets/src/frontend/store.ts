@@ -123,6 +123,18 @@ export function writeConsent(state: ConsentState, cfg: AgcConfig): void {
 	document.cookie = cookie;
 }
 
+/**
+ * Whether the visitor has made a real choice. "Always allow" on an embed placeholder before
+ * the banner is answered stores just that service (other services absent), which leaves the
+ * banner showing; every other method writes a decision for every service.
+ */
+export function hasAnswered(state: ConsentState | null, cfg: AgcConfig): boolean {
+	if (!state) {
+		return false;
+	}
+	return state.m !== 'embed_placeholder' || cfg.services.every((svc) => svc.id in state.s);
+}
+
 export function applyChoice(
 	method: Method,
 	cfg: AgcConfig,
@@ -132,6 +144,8 @@ export function applyChoice(
 ): ConsentState {
 	const s: Record<string, boolean> = {};
 	const handOn: string[] = [];
+	// Before any real choice only the allowed embed is recorded; the rest stays undecided.
+	const partial = method === 'embed_placeholder' && !hasAnswered(prev, cfg);
 
 	for (const svc of cfg.services) {
 		let on: boolean;
@@ -152,6 +166,9 @@ export function applyChoice(
 			if (on && svc.category === 'marketing' && prev && prev.am.indexOf(svc.id) >= 0) {
 				handOn.push(svc.id);
 			}
+		}
+		if (partial && (svc.category === 'necessary' || !on)) {
+			continue;
 		}
 		s[svc.id] = on;
 	}

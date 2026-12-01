@@ -4,7 +4,7 @@ import type { ConsentState } from '../../assets/src/frontend/store';
 import { pushConsentUpdate, toGcm } from '../../assets/src/frontend/consent-mode';
 
 const svc = (id: string, category: AgcService['category']): AgcService => ({
-	id, name: id, category, description: '', policyUrl: '', embed: false,
+	id, name: id, category, description: '', policyUrl: '', embed: false, hidden: false,
 });
 
 const cfg = {

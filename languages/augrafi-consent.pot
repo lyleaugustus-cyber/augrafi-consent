@@ -1232,7 +1232,7 @@ msgid "No tools that need consent were found."
 msgstr ""
 
 #: assets/src/admin/Wizard/ToolsStep.js:69
-msgid "Untick anything that is wrong. Visitors only see the tools that stay ticked. Unticked tools are still blocked until a visitor agrees."
+msgid "Untick anything that is wrong. Visitors only see the tools that stay ticked. Tools we didn’t find stay blocked until a visitor accepts that category."
 msgstr ""
 
 #: assets/src/admin/Wizard/ToolsStep.js:69
