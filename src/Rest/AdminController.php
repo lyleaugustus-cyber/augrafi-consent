@@ -5,6 +5,7 @@ use Augrafi\Consent\Access\AgencyMode;
 use Augrafi\Consent\Conflicts\ConflictDetector;
 use Augrafi\Consent\Log\LogRepository;
 use Augrafi\Consent\Scan\Scanner;
+use Augrafi\Consent\Style\SiteMatcher;
 use Augrafi\Consent\Services\ServiceLibrary;
 use Augrafi\Consent\Settings\Settings;
 use Augrafi\Consent\Style\StyleSettings;
@@ -91,6 +92,24 @@ class AdminController {
 				'callback'            => static function ( $request ) {
 					global $wpdb;
 					return ( new self( new LogRepository( $wpdb ) ) )->scan( $request );
+				},
+			]
+		);
+	}
+
+	/**
+	 * Hook on agc_register_admin_routes.
+	 */
+	public static function register_match_site_route(): void {
+		register_rest_route(
+			self::NAMESPACE_,
+			'/style/match-site',
+			[
+				'methods'             => 'GET',
+				'permission_callback' => [ self::class, 'can_manage' ],
+				'callback'            => static function ( $request ) {
+					global $wpdb;
+					return ( new self( new LogRepository( $wpdb ) ) )->match_site( $request );
 				},
 			]
 		);
@@ -190,6 +209,10 @@ class AdminController {
 			];
 		}
 		return new \WP_REST_Response( $out, 200 );
+	}
+
+	public function match_site( $request ) {
+		return new \WP_REST_Response( SiteMatcher::match_with_source(), 200 );
 	}
 
 	// Scan ------------------------------------------------------------------------

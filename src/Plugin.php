@@ -37,8 +37,10 @@ class Plugin {
 		add_action( 'rest_api_init', [ Rest\ConsentController::class, 'register' ] );
 		add_action( 'rest_api_init', [ Rest\AdminController::class, 'register' ] );
 		add_action( 'agc_register_admin_routes', [ Rest\AdminController::class, 'register_scan_route' ] );
+		add_action( 'agc_register_admin_routes', [ Rest\AdminController::class, 'register_match_site_route' ] );
 		add_action( Log\RetentionCron::HOOK, [ Log\RetentionCron::class, 'run' ] );
 
+		Divi\Divi5Integration::init();
 		Admin\Menu::init();
 	}
 }

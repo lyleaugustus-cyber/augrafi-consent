@@ -279,9 +279,21 @@ class StyleSettings {
 	}
 
 	/**
-	 * `inherit`, or a font list of letters, digits, spaces, hyphens, commas and quotes.
+	 * Normalised #rrggbb for a valid #rgb / #rrggbb value, or null. For callers that must drop invalid colours.
+	 *
+	 * @param mixed $value Raw value.
 	 */
-	private static function font_family( $value ): string {
+	public static function valid_hex( $value ): ?string {
+		$hex = self::hex( $value, '' );
+		return '' === $hex ? null : $hex;
+	}
+
+	/**
+	 * `inherit`, or a font list of letters, digits, spaces, hyphens, commas and quotes.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	public static function font_family( $value ): string {
 		if ( ! is_string( $value ) ) {
 			return 'inherit';
 		}

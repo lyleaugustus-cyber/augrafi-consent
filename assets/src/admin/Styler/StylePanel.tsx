@@ -1,6 +1,6 @@
 import { createElement, useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { canEditCustomCss, exportStyle, getPresets, getSettings, getStyle, importStyle, loadFrontendCss, saveStyle, type Me, type Preset } from '../api';
+import { canEditCustomCss, exportStyle, getPresets, getSettings, getStyle, importStyle, loadFrontendCss, matchSite, saveStyle, type Me, type Preset } from '../api';
 import { Preview } from '../Preview/Preview';
 import { CheckField, ColorField, Group, RadioGroup, RangeField } from './Controls';
 import { contrastWarnings } from './contrast';
@@ -88,6 +88,27 @@ export function StylePanel({ me }: Props) {
 		// A preset restyles; the site's own logo and custom CSS stay.
 		setStyle((s) => ({ ...preset.style, colors: { ...preset.style.colors }, logo_id: s.logo_id, logo_size: s.logo_size, custom_css: s.custom_css }));
 		setStatus(null);
+	};
+
+	const doMatch = async (): Promise<void> => {
+		const none = __("Couldn't find your site's colours \u2014 pick them manually", 'augrafi-consent');
+		try {
+			const found = await matchSite();
+			if (found.source === 'none' || !found.matched) {
+				setStatus({ kind: 'error', text: none });
+				return;
+			}
+			// Unsaved: merged into the editor like a preset, so the admin can review and then save.
+			setStyle((s) => ({
+				...s,
+				...(found.style.font_family ? { font_family: found.style.font_family } : {}),
+				colors: { ...s.colors, ...found.style.colors },
+			}));
+			const source = found.source === 'divi5' ? 'Divi 5' : 'theme.json';
+			setStatus({ kind: 'ok', text: sprintf(__('Matched %1$d colours from %2$s', 'augrafi-consent'), found.matched, source) });
+		} catch {
+			setStatus({ kind: 'error', text: none });
+		}
 	};
 
 	const save = async (): Promise<void> => {
@@ -285,6 +306,11 @@ export function StylePanel({ me }: Props) {
 							</button>
 						))}
 					</div>
+					<p>
+						<button type="button" className="button" onClick={doMatch}>
+							{__('Match my site', 'augrafi-consent')}
+						</button>
+					</p>
 					<p className="description">{__('A preset changes the look only. Your logo and custom CSS stay.', 'augrafi-consent')}</p>
 				</Group>
 

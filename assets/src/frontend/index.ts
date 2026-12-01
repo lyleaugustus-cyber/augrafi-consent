@@ -10,6 +10,7 @@ import { mountPlaceholders } from './placeholder';
 import { applyChoice, gpcActive, hasConsent, readConsent, writeConsent, type ConsentState, type Method } from './store';
 
 let guard: Guard | null = null;
+let openLinkHandler: ((e: MouseEvent) => void) | null = null;
 
 /** Start the front end. Exported so tests (and a later re-init) can run it with a given config. */
 export function boot(cfg: AgcConfig): void {
@@ -50,6 +51,17 @@ export function boot(cfg: AgcConfig): void {
 
 	guard?.stop();
 	guard = startGuard(cfg, allowed);
+	// Any [data-agc-open] element (the preferences shortcode, Divi module, a menu link) reopens the preferences.
+	if (openLinkHandler) {
+		document.removeEventListener('click', openLinkHandler);
+	}
+	openLinkHandler = (e: MouseEvent): void => {
+		if ((e.target as Element | null)?.closest?.('[data-agc-open]')) {
+			e.preventDefault();
+			openPrefs();
+		}
+	};
+	document.addEventListener('click', openLinkHandler);
 	installApi(cfg, () => state, openPrefs);
 
 	if (state) {

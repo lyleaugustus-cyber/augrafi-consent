@@ -258,6 +258,22 @@ class AdminControllerTest extends TestCase {
 		$this->assertSame( [ AdminController::class, 'can_manage' ], $this->routes['/scan'][0]['permission_callback'] );
 	}
 
+	public function test_match_site_route_registered_with_manage_permission() {
+		AdminController::register_match_site_route();
+		$this->assertArrayHasKey( '/style/match-site', $this->routes );
+		$this->assertSame( 'GET', $this->routes['/style/match-site'][0]['methods'] );
+		$this->assertSame( [ AdminController::class, 'can_manage' ], $this->routes['/style/match-site'][0]['permission_callback'] );
+	}
+
+	public function test_match_site_returns_source_style_and_count() {
+		Functions\when( 'wp_get_global_settings' )->justReturn( [ 'theme' => [ [ 'slug' => 'primary', 'name' => 'Primary', 'color' => '#336699' ] ] ] );
+		Functions\when( 'wp_get_global_styles' )->justReturn( null );
+		$data = $this->controller->match_site( $this->request( [], 'GET' ) )->get_data();
+		$this->assertSame( 'theme.json', $data['source'] );
+		$this->assertSame( '#336699', $data['style']['colors']['primary_bg'] );
+		$this->assertSame( 2, $data['matched'] );
+	}
+
 	public function test_scan_returns_found_errors_and_service_metadata() {
 		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
 		Functions\when( 'get_posts' )->justReturn( [] );

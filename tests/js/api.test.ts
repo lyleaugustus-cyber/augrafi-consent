@@ -122,3 +122,29 @@ describe('boot and window.agcConsent', () => {
 		log.mockRestore();
 	});
 });
+
+describe('[data-agc-open] links', () => {
+	it('open the preferences modal and do not follow the href', () => {
+		boot(makeCfg());
+		const a = document.createElement('a');
+		a.href = '#';
+		a.setAttribute('data-agc-open', '');
+		a.textContent = 'Cookie preferences';
+		document.body.appendChild(a);
+		expect(document.querySelector('.agc-modal')).toBeNull();
+		const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+		a.dispatchEvent(ev);
+		expect(ev.defaultPrevented).toBe(true);
+		expect(document.querySelector('.agc-modal')).toBeTruthy();
+	});
+
+	it('opens the modal once even after booting twice', () => {
+		boot(makeCfg());
+		boot(makeCfg());
+		const a = document.createElement('a');
+		a.setAttribute('data-agc-open', '');
+		document.body.appendChild(a);
+		a.click();
+		expect(document.querySelectorAll('.agc-modal').length).toBe(1);
+	});
+});

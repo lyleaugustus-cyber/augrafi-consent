@@ -30,6 +30,13 @@ export const getStyle = (): Promise<Style> => apiFetch<Style>({ path: `${NS}/sty
 export const saveStyle = (style: Partial<Style>): Promise<Style> => apiFetch<Style>({ path: `${NS}/style`, method: 'POST', data: style });
 export const getPresets = (): Promise<Record<string, Preset>> => apiFetch<Record<string, Preset>>({ path: `${NS}/style/presets` });
 
+export interface SiteMatch {
+	source: 'divi5' | 'theme.json' | 'none';
+	style: { colors?: Partial<Style['colors']>; font_family?: string };
+	matched: number;
+}
+export const matchSite = (): Promise<SiteMatch> => apiFetch<SiteMatch>({ path: `${NS}/style/match-site` });
+
 export const exportStyle = async (): Promise<string> => (await apiFetch<{ json: string }>({ path: `${NS}/style/export` })).json;
 export const importStyle = (json: string): Promise<Style> => apiFetch<Style>({ path: `${NS}/style/import`, method: 'POST', data: { json } });
 

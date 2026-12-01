@@ -14,6 +14,8 @@ const PRESETS = {
 	'rounded-card': { label: 'Rounded card', style: { ...DEFAULT_STYLE, layout: 'box-br', radius_banner: 24 } },
 };
 
+let MATCH: unknown = { source: 'none', style: {}, matched: 0 };
+
 function program(me: Record<string, unknown> = {}): void {
 	fetchMock.mockReset();
 	fetchMock.mockImplementation(async (req: { path: string; method?: string; data?: unknown }) => {
@@ -23,6 +25,7 @@ function program(me: Record<string, unknown> = {}): void {
 		if (path === '/agc/v1/style' && method === 'POST') return { ...DEFAULT_STYLE, ...(req.data as object) };
 		if (path === '/agc/v1/style/presets') return PRESETS;
 		if (path === '/agc/v1/settings') return { texts: { title: 'Cookies, please', message: 'Hello.' } };
+		if (path === '/agc/v1/style/match-site') return MATCH;
 		if (path === '/agc/v1/style/export') return { json: '{"agc_style_version":1}' };
 		if (path === '/agc/v1/style/import') return { ...DEFAULT_STYLE, layout: 'popup' };
 		throw new Error('unexpected ' + method + ' ' + path);
@@ -224,5 +227,41 @@ describe('number fields', () => {
 		fireEvent.blur(box);
 		expect(box.value).toBe('20');
 		expect(previewCss()).toContain('--agc-font-size:20px');
+	});
+});
+
+describe('match my site', () => {
+	it('merges the partial style into the editor without saving and reports the count', async () => {
+		await renderStyle();
+		MATCH = { source: 'divi5', style: { colors: { primary_bg: '#ff6600', primary_text: '#000000' }, font_family: "'Open Sans', sans-serif" }, matched: 2 };
+		fireEvent.click(screen.getByRole('button', { name: 'Match my site' }));
+		await waitFor(() => expect((screen.getByLabelText('Primary button background') as HTMLInputElement).value).toBe('#ff6600'));
+		expect((screen.getByLabelText('Text') as HTMLInputElement).value).toBe(DEFAULT_STYLE.colors.text);
+		expect((screen.getByLabelText('Font') as HTMLSelectElement).value).toBe("'Open Sans', sans-serif");
+		expect((await screen.findByText('Matched 2 colours from Divi 5')).closest('[role="status"]')).toBeTruthy();
+		expect(fetchMock.mock.calls.some(([r]) => r.path === '/agc/v1/style' && r.method === 'POST')).toBe(false);
+	});
+
+	it('uses a source name for theme.json', async () => {
+		await renderStyle();
+		MATCH = { source: 'theme.json', style: { colors: { bg: '#fafafa' } }, matched: 1 };
+		fireEvent.click(screen.getByRole('button', { name: 'Match my site' }));
+		expect(await screen.findByText('Matched 1 colours from theme.json')).toBeTruthy();
+	});
+
+	it('says so when nothing is found and leaves the style alone', async () => {
+		await renderStyle();
+		MATCH = { source: 'none', style: {}, matched: 0 };
+		fireEvent.click(screen.getByRole('button', { name: 'Match my site' }));
+		expect(await screen.findByText("Couldn't find your site's colours \u2014 pick them manually")).toBeTruthy();
+		expect((screen.getByLabelText('Primary button background') as HTMLInputElement).value).toBe(DEFAULT_STYLE.colors.primary_bg);
+	});
+
+	it('shows an error when the request fails', async () => {
+		await renderStyle();
+		MATCH = null;
+		fetchMock.mockImplementationOnce(async () => { throw new Error('boom'); });
+		fireEvent.click(screen.getByRole('button', { name: 'Match my site' }));
+		expect(await screen.findByText(/Couldn't find your site's colours/)).toBeTruthy();
 	});
 });
